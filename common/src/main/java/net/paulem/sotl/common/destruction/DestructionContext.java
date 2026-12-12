@@ -69,7 +69,7 @@ public abstract class DestructionContext<W, K, MD extends DestroyedBlock, ME ext
 
     /** Whether a block with this name must be destroyed: none of its words starts with the current letter. */
     public boolean shouldDestroy(String blockName) {
-        return !AlphabetUtils.initials(blockName).contains(letter);
+        return !AlphabetUtils.matches(blockName, letter);
     }
 
     public boolean addChunk(K chunk) {

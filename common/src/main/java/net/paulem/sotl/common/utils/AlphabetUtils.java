@@ -1,60 +1,51 @@
 package net.paulem.sotl.common.utils;
 
+import net.paulem.sotl.common.Language;
+import net.paulem.sotl.common.SOTLSettings;
+
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Function;
-import java.util.regex.Pattern;
 
 public final class AlphabetUtils {
     private AlphabetUtils() {
     }
 
-    public static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
     public static final int DEFAULT_MIN_BLOCK_COUNT = 10;
 
-    private static final Pattern WORD_SEPARATOR = Pattern.compile("[_\\-\\s]+");
-    private static final Map<String, Set<Character>> INITIALS_CACHE = new ConcurrentHashMap<>();
+    private static final Map<Language, Map<Character, Double>> LETTER_WEIGHTS = new ConcurrentHashMap<>();
 
-    private static final Map<Character, Double> LETTER_WEIGHTS = new HashMap<>();
+    /** First letter of every word of the name of a block in the current language, see {@link Language#initials}. */
+    public static Set<Character> initials(String blockId) {
+        return SOTLSettings.config().language().initials(blockId);
+    }
 
     /**
-     * First letter of every word of a block name, words being separated by underscores, hyphens or spaces.
-     * {@code coal_ore} gives {@code [C, O]}.
+     * Whether a word of the name of the block starts with the letter. The name is in the language of the letter,
+     * which is not the current one if the configuration changed since the letter was picked.
      */
-    public static Set<Character> initials(String name) {
-        return INITIALS_CACHE.computeIfAbsent(name, key -> {
-            Set<Character> initials = new LinkedHashSet<>();
-            for (String word : WORD_SEPARATOR.split(key)) {
-                if (word.isEmpty()) {
-                    continue;
-                }
-                char first = Character.toUpperCase(word.charAt(0));
-                if (first >= 'A' && first <= 'Z') {
-                    initials.add(first);
-                }
-            }
-            return Collections.unmodifiableSet(initials);
-        });
+    public static boolean matches(String blockId, char letter) {
+        return Language.ofLetter(letter).initials(blockId).contains(letter);
     }
 
-    public static void setWeights(Map<Character, Double> weights) {
-        LETTER_WEIGHTS.clear();
-        LETTER_WEIGHTS.putAll(weights);
-    }
-
+    /** Computes the letter weights of every language, so that the language can change at any time. */
     public static <T> void computeAndSetWeights(Collection<T> elements, Function<T, String> nameExtractor, int minCount) {
+        for (Language language : Language.values()) {
+            LETTER_WEIGHTS.put(language, computeWeights(language, elements, nameExtractor, minCount));
+        }
+    }
+
+    private static <T> Map<Character, Double> computeWeights(Language language, Collection<T> elements, Function<T, String> nameExtractor, int minCount) {
         Map<Character, Integer> rawCounts = new HashMap<>();
         for (T element : elements) {
             String name = nameExtractor.apply(element);
             if (name != null && !name.isEmpty()) {
-                for (char initial : initials(name)) {
+                for (char initial : language.initials(name)) {
                     rawCounts.merge(initial, 1, Integer::sum);
                 }
             }
@@ -70,12 +61,12 @@ public final class AlphabetUtils {
             }
         }
 
-        setWeights(weights);
+        return weights;
     }
 
-    /** Letter weights over every block of the game, used when no block was found around the players. */
+    /** Letter weights over every block of the game in the current language, used when no block was found around the players. */
     public static Map<Character, Double> getWeights() {
-        return LETTER_WEIGHTS;
+        return LETTER_WEIGHTS.getOrDefault(SOTLSettings.config().language(), Map.of());
     }
 
     public static char getRandomLetter() {
@@ -83,7 +74,7 @@ public final class AlphabetUtils {
     }
 
     public static char getRandomLetter(Random random) {
-        return pickLetter(LETTER_WEIGHTS, random);
+        return pickLetter(getWeights(), random);
     }
 
     /** Picks a letter with a probability proportional to its weight, or uniformly if there is no weight. */
@@ -105,6 +96,7 @@ public final class AlphabetUtils {
             }
         }
 
-        return ALPHABET.charAt(random.nextInt(ALPHABET.length()));
+        String alphabet = SOTLSettings.config().language().alphabet();
+        return alphabet.charAt(random.nextInt(alphabet.length()));
     }
 }

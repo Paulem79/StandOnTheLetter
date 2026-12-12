@@ -137,7 +137,7 @@ final class FoliaDestruction {
     }
 
     private boolean shouldDestroy(Material type) {
-        return destroyable.computeIfAbsent(type, t -> !AlphabetUtils.initials(t.name()).contains(letter));
+        return destroyable.computeIfAbsent(type, t -> !AlphabetUtils.matches(t.name(), letter));
     }
 
     private final class ChunkJob {

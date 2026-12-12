@@ -1,0 +1,23 @@
+{
+  "sotl.midnightconfig.title": "StandOnTheLetter",
+  "sotl.midnightconfig.category.round": "Раунди",
+  "sotl.midnightconfig.category.area": "Зона",
+  "sotl.midnightconfig.category.letter": "Вибір літери",
+  "sotl.midnightconfig.category.messages": "Повідомлення",
+  "sotl.midnightconfig.category.performance": "Продуктивність",
+  "sotl.midnightconfig.roundIntervalSeconds": "Час між раундами (с)",
+  "sotl.midnightconfig.destructionDelaySeconds": "Затримка перед зникненням (с)",
+  "sotl.midnightconfig.restoreDelaySeconds": "Затримка перед відновленням (с)",
+  "sotl.midnightconfig.playerChunkRadius": "Радіус у чанках навколо гравців",
+  "sotl.midnightconfig.playerHeightMargin": "Висота зникнення над ногами",
+  "sotl.midnightconfig.language": "Мова літер і блоків",
+  "sotl.midnightconfig.enum.Language.EN": "English",
+  "sotl.midnightconfig.enum.Language.UK": "Українська",
+  "sotl.midnightconfig.surveyDepth": "Глибина аналізу під ногами",
+  "sotl.midnightconfig.rarityExponent": "Бонус рідкісним блокам",
+  "sotl.midnightconfig.inventoryWeightMultiplier": "Множник блоків з інвентарю",
+  "sotl.midnightconfig.spinningText": "Під час прокручування літер",
+  "sotl.midnightconfig.finalText": "Літеру обрано ({seconds} = затримка)",
+  "sotl.midnightconfig.destructionText": "Зникнення",
+  "sotl.midnightconfig.maxMillisPerTick": "Максимальний час за тік (мс)"
+}

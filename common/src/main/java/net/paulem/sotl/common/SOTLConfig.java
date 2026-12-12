@@ -2,6 +2,7 @@ package net.paulem.sotl.common;
 
 /**
  * Config file
+ * @param language
  * @param roundIntervalSeconds
  * @param destructionDelaySeconds
  * @param restoreDelaySeconds
@@ -16,6 +17,7 @@ package net.paulem.sotl.common;
  * @param destructionText
  */
 public record SOTLConfig(
+        Language language,
         int roundIntervalSeconds,
         int destructionDelaySeconds,
         int restoreDelaySeconds,
@@ -31,6 +33,8 @@ public record SOTLConfig(
 ) {
     /** Text for the value of delay, changed in finalText */
     public static final String SECONDS_PLACEHOLDER = "{seconds}";
+
+    public static final Language DEFAULT_LANGUAGE = Language.EN;
 
     public static final int DEFAULT_ROUND_INTERVAL_SECONDS = 60;
     public static final int MIN_ROUND_INTERVAL_SECONDS = 5;
@@ -73,6 +77,7 @@ public record SOTLConfig(
     public static final String DEFAULT_DESTRUCTION_TEXT = "Gone!";
 
     public static final SOTLConfig DEFAULTS = new SOTLConfig(
+            DEFAULT_LANGUAGE,
             DEFAULT_ROUND_INTERVAL_SECONDS,
             DEFAULT_DESTRUCTION_DELAY_SECONDS,
             DEFAULT_RESTORE_DELAY_SECONDS,
@@ -88,6 +93,7 @@ public record SOTLConfig(
     );
 
     public SOTLConfig {
+        language = language == null ? DEFAULT_LANGUAGE : language;
         roundIntervalSeconds = Math.clamp(roundIntervalSeconds, MIN_ROUND_INTERVAL_SECONDS, MAX_ROUND_INTERVAL_SECONDS);
         destructionDelaySeconds = Math.clamp(destructionDelaySeconds, MIN_DESTRUCTION_DELAY_SECONDS, MAX_DESTRUCTION_DELAY_SECONDS);
         restoreDelaySeconds = Math.clamp(restoreDelaySeconds, MIN_RESTORE_DELAY_SECONDS, MAX_RESTORE_DELAY_SECONDS);
@@ -98,9 +104,14 @@ public record SOTLConfig(
         inventoryWeightMultiplier = clampOrDefault(inventoryWeightMultiplier, MIN_INVENTORY_WEIGHT_MULTIPLIER,
                 MAX_INVENTORY_WEIGHT_MULTIPLIER, DEFAULT_INVENTORY_WEIGHT_MULTIPLIER);
         maxMillisPerTick = Math.clamp(maxMillisPerTick, MIN_MAX_MILLIS_PER_TICK, MAX_MAX_MILLIS_PER_TICK);
-        spinningText = spinningText == null ? DEFAULT_SPINNING_TEXT : spinningText;
-        finalText = finalText == null ? DEFAULT_FINAL_TEXT : finalText;
-        destructionText = destructionText == null ? DEFAULT_DESTRUCTION_TEXT : destructionText;
+        spinningText = textOrDefault(spinningText, DEFAULT_SPINNING_TEXT, language.spinningText());
+        finalText = textOrDefault(finalText, DEFAULT_FINAL_TEXT, language.finalText());
+        destructionText = textOrDefault(destructionText, DEFAULT_DESTRUCTION_TEXT, language.destructionText());
+    }
+
+    /** A text left to its English default follows the language, a customized one is kept. */
+    private static String textOrDefault(String text, String englishDefault, String languageDefault) {
+        return text == null || text.equals(englishDefault) ? languageDefault : text;
     }
 
     private static double clampOrDefault(double value, double min, double max, double fallback) {
