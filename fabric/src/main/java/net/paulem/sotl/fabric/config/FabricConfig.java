@@ -1,6 +1,7 @@
 package net.paulem.sotl.fabric.config;
 
 import eu.midnightdust.lib.config.MidnightConfig;
+import net.paulem.sotl.common.Language;
 import net.paulem.sotl.common.SOTLConfig;
 
 public class FabricConfig extends MidnightConfig {
@@ -22,6 +23,8 @@ public class FabricConfig extends MidnightConfig {
     @Entry(category = AREA, min = SOTLConfig.MIN_PLAYER_HEIGHT_MARGIN, max = SOTLConfig.MAX_PLAYER_HEIGHT_MARGIN)
     public static int playerHeightMargin = SOTLConfig.DEFAULT_PLAYER_HEIGHT_MARGIN;
 
+    @Entry(category = LETTER)
+    public static Language language = SOTLConfig.DEFAULT_LANGUAGE;
     @Entry(category = LETTER, min = SOTLConfig.MIN_SURVEY_DEPTH, max = SOTLConfig.MAX_SURVEY_DEPTH)
     public static int surveyDepth = SOTLConfig.DEFAULT_SURVEY_DEPTH;
     @Entry(category = LETTER, min = SOTLConfig.MIN_RARITY_EXPONENT, max = SOTLConfig.MAX_RARITY_EXPONENT)
@@ -41,6 +44,7 @@ public class FabricConfig extends MidnightConfig {
 
     public static SOTLConfig toConfig() {
         return new SOTLConfig(
+                language,
                 roundIntervalSeconds,
                 destructionDelaySeconds,
                 restoreDelaySeconds,

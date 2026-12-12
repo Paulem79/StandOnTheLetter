@@ -1,5 +1,6 @@
 package net.paulem.sotl.paper.config;
 
+import net.paulem.sotl.common.Language;
 import net.paulem.sotl.common.SOTLConfig;
 import net.paulem.sotl.common.SOTLSettings;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -34,7 +35,15 @@ public final class PaperConfig {
             return false;
         }
 
+        String languageCode = yaml.getString("language", SOTLConfig.DEFAULT_LANGUAGE.name());
+        Language language = Language.byCode(languageCode);
+        if (language == null) {
+            plugin.getLogger().warning("Unknown language '" + languageCode + "' in config.yml, using " + SOTLConfig.DEFAULT_LANGUAGE);
+            language = SOTLConfig.DEFAULT_LANGUAGE;
+        }
+
         SOTLSettings.apply(new SOTLConfig(
+                language,
                 yaml.getInt("round.interval-seconds", SOTLConfig.DEFAULT_ROUND_INTERVAL_SECONDS),
                 yaml.getInt("round.destruction-delay-seconds", SOTLConfig.DEFAULT_DESTRUCTION_DELAY_SECONDS),
                 yaml.getInt("round.restore-delay-seconds", SOTLConfig.DEFAULT_RESTORE_DELAY_SECONDS),

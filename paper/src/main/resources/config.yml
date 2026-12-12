@@ -1,3 +1,7 @@
+# Language of the letters and of the block names: en (English) or uk (Ukrainian).
+# Мова літер і назв блоків: en (англійська) або uk (українська).
+language: en
+
 round:
   # Seconds between two letter draws (5 to 3600).
   interval-seconds: 60
@@ -21,6 +25,7 @@ letter:
   inventory-weight-multiplier: 1.1
 
 messages:
+  # Messages left to their English default are translated to the language chosen above
   # Shown under the letters while they spin
   spinning: "Spinning..."
   # Shown under the chosen letter. {seconds} is replaced by destruction delay.
