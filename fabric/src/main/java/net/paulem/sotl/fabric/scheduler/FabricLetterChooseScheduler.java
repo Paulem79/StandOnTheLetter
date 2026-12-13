@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
@@ -22,10 +23,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.paulem.sotl.common.destruction.DestructionRunner;
+import net.paulem.sotl.common.language.Languages;
+import net.paulem.sotl.common.language.Round;
 import net.paulem.sotl.common.scheduler.BlockSurvey;
 import net.paulem.sotl.common.scheduler.LetterChooseScheduler;
 import net.paulem.sotl.common.scheduler.LetterDisplay;
 import net.paulem.sotl.common.scheduler.SurveyRegion;
+import net.paulem.sotl.fabric.FabricBlocks;
 import net.paulem.sotl.fabric.destruction.FabricDestructionContext;
 
 import java.util.IdentityHashMap;
@@ -34,6 +38,10 @@ import java.util.concurrent.CompletableFuture;
 
 public class FabricLetterChooseScheduler extends LetterChooseScheduler<ServerLevel, ResourceKey<Level>> {
     private MinecraftServer server;
+
+    public FabricLetterChooseScheduler(Languages languages) {
+        super(languages);
+    }
 
     public void tick(MinecraftServer server) {
         this.server = server;
@@ -64,13 +72,13 @@ public class FabricLetterChooseScheduler extends LetterChooseScheduler<ServerLev
             if (player.isSpectator()) {
                 continue;
             }
-            survey.addPlayer();
+            survey.addPlayer(player.clientInformation().language());
             region.addPlayer(player.getBlockX(), player.getBlockY(), player.getBlockZ());
 
             for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
                 ItemStack stack = player.getInventory().getItem(slot);
                 if (stack.getItem() instanceof BlockItem blockItem) {
-                    survey.addInventoryBlock(blockName(blockItem.getBlock()));
+                    survey.addInventoryBlock(FabricBlocks.name(blockItem.getBlock()));
                 }
             }
         }
@@ -90,33 +98,33 @@ public class FabricLetterChooseScheduler extends LetterChooseScheduler<ServerLev
                 }
             }
         });
-        counts.forEach((block, count) -> survey.addBlocks(blockName(block), count));
+        counts.forEach((block, count) -> survey.addBlocks(FabricBlocks.name(block), count));
 
         return CompletableFuture.completedFuture(survey);
     }
 
-    private static String blockName(Block block) {
-        return BuiltInRegistries.BLOCK.getKey(block).getPath();
+    @Override
+    protected DestructionRunner createDestruction(ServerLevel world, Round round) {
+        return DestructionRunner.of(new FabricDestructionContext(world, round));
     }
 
     @Override
-    protected DestructionRunner createDestruction(ServerLevel world, char letter) {
-        return DestructionRunner.of(new FabricDestructionContext(world, letter));
-    }
-
-    @Override
-    protected void showLetter(ServerLevel world, char letter, LetterDisplay display) {
-        Component subtitle = Component.literal(display.subtitle());
+    protected void showLetter(ServerLevel world, Round round, LetterDisplay display) {
         Holder<SoundEvent> sound = SoundEvents.UI_BUTTON_CLICK;
 
         if (display == LetterDisplay.FINAL) {
-            subtitle = Component.literal(display.subtitle()).withColor(0xFFAA00);
             sound = BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.PLAYER_LEVELUP);
         }
 
         for (ServerPlayer player : world.players()) {
+            String locale = player.clientInformation().language();
+            MutableComponent subtitle = Component.literal(display.subtitle(locale));
+            if (display == LetterDisplay.FINAL) {
+                subtitle.withColor(0xFFAA00);
+            }
+
             player.connection.send(new ClientboundSetTitlesAnimationPacket(0, 70, 10));
-            player.connection.send(new ClientboundSetTitleTextPacket(Component.literal(String.valueOf(letter))));
+            player.connection.send(new ClientboundSetTitleTextPacket(Component.literal(String.valueOf(round.letter(locale).character()))));
             player.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
             player.connection.send(new ClientboundSoundPacket(
                     sound,

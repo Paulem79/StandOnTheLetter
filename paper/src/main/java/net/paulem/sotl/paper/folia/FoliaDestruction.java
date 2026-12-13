@@ -4,8 +4,12 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
 import net.paulem.sotl.common.SOTLConfig;
 import net.paulem.sotl.common.SOTLSettings;
-import net.paulem.sotl.common.utils.AlphabetUtils;
+import net.paulem.sotl.common.language.BlockName;
+import net.paulem.sotl.common.language.Letter;
+import net.paulem.sotl.common.language.Messages;
+import net.paulem.sotl.common.language.Round;
 import net.paulem.sotl.common.utils.ChunkUtils;
+import net.paulem.sotl.paper.PaperBlocks;
 import net.paulem.sotl.paper.destruction.model.PaperDestroyedBlock;
 import net.paulem.sotl.paper.destruction.model.PaperStoredEntity;
 import net.paulem.sotl.paper.utils.ContainerUtils;
@@ -24,6 +28,7 @@ import org.bukkit.plugin.Plugin;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
@@ -38,10 +43,9 @@ final class FoliaDestruction {
 
     private final Plugin plugin;
     private final World world;
-    private final char letter;
+    private final Round round;
 
     private final Map<Long, ChunkJob> jobs = new ConcurrentHashMap<>();
-    private final Map<Material, Boolean> destroyable = new ConcurrentHashMap<>();
     /** Tasks of the current phase still running. */
     private final AtomicInteger pending = new AtomicInteger();
 
@@ -49,10 +53,10 @@ final class FoliaDestruction {
     private boolean prepareStarted = false;
     private int waitTicks;
 
-    FoliaDestruction(Plugin plugin, World world, char letter) {
+    FoliaDestruction(Plugin plugin, World world, Round round) {
         this.plugin = plugin;
         this.world = world;
-        this.letter = letter;
+        this.round = round;
     }
 
     /** @return {@code true} once the destruction lifecycle has finished */
@@ -98,13 +102,13 @@ final class FoliaDestruction {
         }
 
         SOTLConfig config = SOTLSettings.config();
-        Title title = Title.title(Component.text(config.destructionText()), Component.empty());
-
         pending.set(players.size());
         for (Player player : players) {
             player.getScheduler().run(plugin, task -> {
                 try {
-                    player.showTitle(title);
+                    String locale = player.locale().toString();
+                    String text = Messages.DESTRUCTION.translate(config.destructionText(), locale);
+                    player.showTitle(Title.title(Component.text(text), Component.empty()));
                     if (player.getGameMode() == GameMode.SPECTATOR) {
                         return;
                     }
@@ -119,8 +123,9 @@ final class FoliaDestruction {
                         for (int chunkZ = centerZ - radius; chunkZ <= centerZ + radius; chunkZ++) {
                             int x = chunkX;
                             int z = chunkZ;
-                            jobs.computeIfAbsent(ChunkUtils.chunkKey(x, z), key -> new ChunkJob(x, z))
-                                    .raiseStartHeight(startHeight);
+                            ChunkJob job = jobs.computeIfAbsent(ChunkUtils.chunkKey(x, z), key -> new ChunkJob(x, z));
+                            job.raiseStartHeight(startHeight);
+                            job.letters.add(round.letter(locale));
                         }
                     }
                 } finally {
@@ -136,15 +141,12 @@ final class FoliaDestruction {
         jobs.values().forEach(action);
     }
 
-    private boolean shouldDestroy(Material type) {
-        return destroyable.computeIfAbsent(type, t -> !AlphabetUtils.matches(t.name(), letter));
-    }
-
     private final class ChunkJob {
         private final int chunkX;
         private final int chunkZ;
 
         private int startHeight = Integer.MIN_VALUE;
+        private final Set<Letter> letters = ConcurrentHashMap.newKeySet();
 
         // Only touched by the region thread owning the chunk, one task at a time
         private final List<PaperDestroyedBlock> destroyedBlocks = new ArrayList<>();
@@ -167,6 +169,16 @@ final class FoliaDestruction {
 
         private synchronized int startHeight() {
             return startHeight;
+        }
+
+        private boolean shouldDestroy(Material type) {
+            BlockName block = PaperBlocks.name(type);
+            for (Letter letter : letters) {
+                if (letter.matches(block)) {
+                    return false;
+                }
+            }
+            return true;
         }
 
         private void destroy() {

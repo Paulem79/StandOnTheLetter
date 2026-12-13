@@ -3,7 +3,9 @@ package net.paulem.sotl.common.destruction;
 import net.paulem.sotl.common.SOTLSettings;
 import net.paulem.sotl.common.destruction.model.DestroyedBlock;
 import net.paulem.sotl.common.destruction.model.StoredEntity;
-import net.paulem.sotl.common.utils.AlphabetUtils;
+import net.paulem.sotl.common.language.BlockName;
+import net.paulem.sotl.common.language.Letter;
+import net.paulem.sotl.common.language.Round;
 
 import java.util.*;
 
@@ -17,7 +19,8 @@ import java.util.*;
  */
 public abstract class DestructionContext<W, K, MD extends DestroyedBlock, ME extends StoredEntity> {
     private final W world;
-    private final char letter;
+    private final Round round;
+    private final Map<Long, Set<Letter>> chunkLetters = new HashMap<>();
     private final long maxNanosPerTick;
 
     private final Set<Long> queuedChunkKeys = new HashSet<>();
@@ -28,14 +31,14 @@ public abstract class DestructionContext<W, K, MD extends DestroyedBlock, ME ext
 
     private int maxStartHeight = Integer.MIN_VALUE;
 
-    protected DestructionContext(W world, char letter, long maxNanosPerTick) {
+    protected DestructionContext(W world, Round round, long maxNanosPerTick) {
         this.world = world;
-        this.letter = letter;
+        this.round = round;
         this.maxNanosPerTick = maxNanosPerTick;
     }
 
-    protected DestructionContext(W world, char letter) {
-        this(world, letter, SOTLSettings.config().maxNanosPerTick());
+    protected DestructionContext(W world, Round round) {
+        this(world, round, SOTLSettings.config().maxNanosPerTick());
     }
 
     // ---- Platform hooks ----
@@ -67,9 +70,18 @@ public abstract class DestructionContext<W, K, MD extends DestroyedBlock, ME ext
 
     // ---- Shared logic ----
 
-    /** Whether a block with this name must be destroyed: none of its words starts with the current letter. */
-    public boolean shouldDestroy(String blockName) {
-        return !AlphabetUtils.matches(blockName, letter);
+    public void addChunkLetter(K chunk, String locale) {
+        chunkLetters.computeIfAbsent(chunkKey(chunk), key -> new HashSet<>()).add(round.letter(locale));
+    }
+
+    /** Kept if it matches the letter of any player around. */
+    public boolean shouldDestroy(K chunk, BlockName block) {
+        for (Letter letter : chunkLetters.getOrDefault(chunkKey(chunk), Set.of())) {
+            if (letter.matches(block)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public boolean addChunk(K chunk) {
@@ -78,10 +90,6 @@ public abstract class DestructionContext<W, K, MD extends DestroyedBlock, ME ext
             return true;
         }
         return false;
-    }
-
-    public char getLetter() {
-        return letter;
     }
 
     public long getMaxNanosPerTick() {

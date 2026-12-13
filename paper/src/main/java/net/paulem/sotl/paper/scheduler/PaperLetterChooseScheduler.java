@@ -5,10 +5,13 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.title.Title;
 import net.paulem.sotl.common.destruction.DestructionRunner;
+import net.paulem.sotl.common.language.Languages;
+import net.paulem.sotl.common.language.Round;
 import net.paulem.sotl.common.scheduler.BlockSurvey;
 import net.paulem.sotl.common.scheduler.LetterChooseScheduler;
 import net.paulem.sotl.common.scheduler.LetterDisplay;
 import net.paulem.sotl.common.scheduler.SurveyRegion;
+import net.paulem.sotl.paper.PaperBlocks;
 import net.paulem.sotl.paper.destruction.PaperDestructionContext;
 import org.bukkit.Bukkit;
 import org.bukkit.ChunkSnapshot;
@@ -25,8 +28,13 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 
 public class PaperLetterChooseScheduler extends LetterChooseScheduler<World, UUID> {
+
+    public PaperLetterChooseScheduler(Languages languages) {
+        super(languages);
+    }
 
     @Override
     protected Iterable<World> worlds() {
@@ -52,12 +60,12 @@ public class PaperLetterChooseScheduler extends LetterChooseScheduler<World, UUI
             if (player.getGameMode() == GameMode.SPECTATOR) {
                 continue;
             }
-            survey.addPlayer();
+            survey.addPlayer(player.locale().toString());
             region.addPlayer(player.getLocation().getBlockX(), player.getLocation().getBlockY(), player.getLocation().getBlockZ());
 
             for (ItemStack stack : player.getInventory().getContents()) {
                 if (stack != null && stack.getType().isBlock()) {
-                    survey.addInventoryBlock(stack.getType().name());
+                    survey.addInventoryBlock(PaperBlocks.name(stack.getType()));
                 }
             }
         }
@@ -76,37 +84,41 @@ public class PaperLetterChooseScheduler extends LetterChooseScheduler<World, UUI
                 }
             }
         });
-        counts.forEach((type, count) -> survey.addBlocks(type.name(), count));
+        counts.forEach((type, count) -> survey.addBlocks(PaperBlocks.name(type), count));
 
         return CompletableFuture.completedFuture(survey);
     }
 
     @Override
-    protected DestructionRunner createDestruction(World world, char letter) {
-        return DestructionRunner.of(new PaperDestructionContext(world, letter));
+    protected DestructionRunner createDestruction(World world, Round round) {
+        return DestructionRunner.of(new PaperDestructionContext(world, round));
     }
 
     private static final Duration TICK = Duration.ofMillis(50);
 
     @Override
-    protected void showLetter(World world, char letter, LetterDisplay display) {
-        Component subtitle = Component.text(display.subtitle());
-        org.bukkit.Sound sound = org.bukkit.Sound.UI_BUTTON_CLICK;
+    protected void showLetter(World world, Round round, LetterDisplay display) {
+        boolean isFinal = display == LetterDisplay.FINAL;
+        org.bukkit.Sound sound = isFinal ? org.bukkit.Sound.ENTITY_PLAYER_LEVELUP : org.bukkit.Sound.UI_BUTTON_CLICK;
+        Title.Times times = Title.Times.times(Duration.ZERO, TICK.multipliedBy(70), TICK.multipliedBy(10));
 
-        if (display == LetterDisplay.FINAL) {
-            subtitle = subtitle.color(NamedTextColor.GOLD);
-            sound = org.bukkit.Sound.ENTITY_PLAYER_LEVELUP;
-        }
+        Function<Player, Title> title = player -> {
+            String locale = player.locale().toString();
+            Component subtitle = Component.text(display.subtitle(locale));
+            if (isFinal) {
+                subtitle = subtitle.color(NamedTextColor.GOLD);
+            }
+            return Title.title(Component.text(round.letter(locale).character()), subtitle, times);
+        };
 
-        Title title = Title.title(Component.text(letter), subtitle, Title.Times.times(Duration.ZERO, TICK.multipliedBy(70), TICK.multipliedBy(10)));
         NamespacedKey soundKey = Registry.SOUNDS.getKey(sound);
-
         send(world, title, soundKey == null ? null : Sound.sound().type(soundKey).build());
     }
 
-    /** Shows the title and plays the sound (if any) to every player of the world. */
-    protected void send(World world, Title title, Sound sound) {
-        world.showTitle(title);
+    protected void send(World world, Function<Player, Title> title, Sound sound) {
+        for (Player player : world.getPlayers()) {
+            player.showTitle(title.apply(player));
+        }
         if (sound != null) {
             world.playSound(sound);
         }

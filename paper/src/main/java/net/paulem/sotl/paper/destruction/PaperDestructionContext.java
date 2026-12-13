@@ -5,7 +5,10 @@ import net.kyori.adventure.title.Title;
 import net.paulem.sotl.common.SOTLSettings;
 import net.paulem.sotl.common.destruction.DestructionContext;
 import net.paulem.sotl.common.destruction.PlayerArea;
+import net.paulem.sotl.common.language.Messages;
+import net.paulem.sotl.common.language.Round;
 import net.paulem.sotl.common.utils.ChunkUtils;
+import net.paulem.sotl.paper.PaperBlocks;
 import net.paulem.sotl.paper.destruction.model.PaperDestroyedBlock;
 import net.paulem.sotl.paper.destruction.model.PaperStoredEntity;
 import net.paulem.sotl.paper.utils.ContainerUtils;
@@ -21,8 +24,8 @@ import org.bukkit.inventory.ItemStack;
 import java.util.List;
 
 public class PaperDestructionContext extends DestructionContext<World, Chunk, PaperDestroyedBlock, PaperStoredEntity> {
-    public PaperDestructionContext(World world, char letter) {
-        super(world, letter);
+    public PaperDestructionContext(World world, Round round) {
+        super(world, round);
     }
 
     @Override
@@ -42,7 +45,11 @@ public class PaperDestructionContext extends DestructionContext<World, Chunk, Pa
 
     @Override
     public void announceDestruction() {
-        getWorld().showTitle(Title.title(Component.text(SOTLSettings.config().destructionText()), Component.empty()));
+        String text = SOTLSettings.config().destructionText();
+        for (Player player : getWorld().getPlayers()) {
+            String translated = Messages.DESTRUCTION.translate(text, player.locale().toString());
+            player.showTitle(Title.title(Component.text(translated), Component.empty()));
+        }
     }
 
     @Override
@@ -51,7 +58,8 @@ public class PaperDestructionContext extends DestructionContext<World, Chunk, Pa
                 .filter(player -> player.getGameMode() != GameMode.SPECTATOR)
                 .map(player -> new PlayerArea<>(
                         Math.min(topY(), player.getLocation().getBlockY() + SOTLSettings.config().playerHeightMargin()),
-                        chunksAround(player)
+                        chunksAround(player),
+                        player.locale().toString()
                 ))
                 .toList();
     }
@@ -78,7 +86,7 @@ public class PaperDestructionContext extends DestructionContext<World, Chunk, Pa
         Block block = chunk.getBlock(x, y, z);
         Material type = block.getType();
 
-        if (type.isAir() || !shouldDestroy(type.name())) {
+        if (type.isAir() || !shouldDestroy(chunk, PaperBlocks.name(type))) {
             return;
         }
 

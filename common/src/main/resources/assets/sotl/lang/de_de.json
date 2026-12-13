@@ -1,0 +1,23 @@
+{
+  "sotl.midnightconfig.title": "StandOnTheLetter",
+  "sotl.midnightconfig.category.round": "Runden",
+  "sotl.midnightconfig.category.area": "Bereich",
+  "sotl.midnightconfig.category.letter": "Auslosung",
+  "sotl.midnightconfig.category.messages": "Meldungen",
+  "sotl.midnightconfig.category.performance": "Leistung",
+  "sotl.midnightconfig.roundIntervalSeconds": "Zeit zwischen den Runden (s)",
+  "sotl.midnightconfig.destructionDelaySeconds": "Verzögerung vor der Zerstörung (s)",
+  "sotl.midnightconfig.restoreDelaySeconds": "Verzögerung vor der Wiederherstellung (s)",
+  "sotl.midnightconfig.playerChunkRadius": "Chunk-Radius um die Spieler",
+  "sotl.midnightconfig.playerHeightMargin": "Zerstörte Höhe über den Füßen",
+  "sotl.midnightconfig.surveyDepth": "Durchsuchte Tiefe unter den Füßen",
+  "sotl.midnightconfig.rarityExponent": "Bonus für seltene Blöcke",
+  "sotl.midnightconfig.inventoryWeightMultiplier": "Multiplikator für Blöcke im Inventar",
+  "sotl.midnightconfig.spinningText": "Während die Buchstaben durchlaufen",
+  "sotl.midnightconfig.finalText": "Buchstabe gezogen ({seconds} = Verzögerung)",
+  "sotl.midnightconfig.destructionText": "Zerstörung",
+  "sotl.midnightconfig.maxMillisPerTick": "Maximale Zeit pro Tick (ms)",
+  "sotl.message.spinning": "Wird ausgelost...",
+  "sotl.message.final": "Verschwindet in {seconds} s",
+  "sotl.message.destruction": "Weg!"
+}

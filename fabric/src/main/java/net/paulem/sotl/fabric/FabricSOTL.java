@@ -4,12 +4,14 @@ import eu.midnightdust.lib.config.MidnightConfig;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Blocks;
 import net.paulem.sotl.common.SOTL;
 import net.paulem.sotl.common.SOTLSettings;
 import net.paulem.sotl.common.wrapper.LoggerWrapper;
-import net.paulem.sotl.common.utils.AlphabetUtils;
+import net.paulem.sotl.common.language.Languages;
 import net.paulem.sotl.fabric.config.FabricConfig;
 import net.paulem.sotl.fabric.logger.FabricLoggerWrapper;
 import net.paulem.sotl.fabric.scheduler.FabricLetterChooseScheduler;
@@ -22,7 +24,8 @@ public class FabricSOTL implements ModInitializer, SOTL<FabricSOTL> {
 
     private static FabricSOTL instance;
     private final LoggerWrapper loggerWrapper = new FabricLoggerWrapper(LoggerFactory.getLogger(MOD_ID));
-    private final FabricLetterChooseScheduler letterChooseScheduler = new FabricLetterChooseScheduler();
+    private Languages languages;
+    private FabricLetterChooseScheduler letterChooseScheduler;
 
     @Override
     public void onInitialize() {
@@ -30,7 +33,14 @@ public class FabricSOTL implements ModInitializer, SOTL<FabricSOTL> {
         logger().info("Initializing SOTL");
 
         MidnightConfig.register(MOD_ID, FabricConfig.class);
-        initLetterWeights();
+
+        // Every mod has registered its blocks by then
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+            languages = createLanguages();
+            letterChooseScheduler = new FabricLetterChooseScheduler(languages);
+        });
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
+                languages.get(handler.getPlayer().clientInformation().language()));
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             // "Reload" config when changes are made in game
@@ -41,17 +51,23 @@ public class FabricSOTL implements ModInitializer, SOTL<FabricSOTL> {
 
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             logger().info("SOTL disabled!");
+            languages.close();
         });
     }
 
-    private void initLetterWeights() {
-        AlphabetUtils.computeAndSetWeights(
+    private Languages createLanguages() {
+        // Minecraft be like, get get get get GEEET
+        String minecraftVersion = FabricLoader.getInstance().getModContainer("minecraft")
+                .orElseThrow().getMetadata().getVersion().getFriendlyString();
+        return new Languages(
                 StreamSupport.stream(BuiltInRegistries.BLOCK.spliterator(), false)
                         .filter(block -> block != Blocks.AIR)
-                        .map(block -> BuiltInRegistries.BLOCK.getKey(block).getPath())
+                        .map(FabricBlocks::name)
                         .toList(),
-                path -> path,
-                AlphabetUtils.DEFAULT_MIN_BLOCK_COUNT
+                minecraftVersion,
+                FabricLoader.getInstance().getConfigDir().resolve(MOD_ID).resolve("lang"),
+                locale -> FabricModTranslations.blockNames(locale, loggerWrapper),
+                loggerWrapper
         );
     }
 
