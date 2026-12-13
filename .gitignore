@@ -6,6 +6,7 @@ build/
 !**/src/test/**/build/
 .kotlin
 .idea
+.openidea
 **/run
 
 ### IntelliJ IDEA ###

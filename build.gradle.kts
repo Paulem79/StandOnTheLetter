@@ -1,5 +1,6 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import com.modrinth.minotaur.ModrinthExtension
+import me.modmuss50.mpp.ReleaseType
 import org.gradle.api.tasks.bundling.AbstractArchiveTask
 import java.nio.ByteBuffer
 
@@ -7,6 +8,7 @@ plugins {
     java
     id("com.gradleup.shadow") version "9.+"
     id("com.modrinth.minotaur") version "2.+"
+    id("me.modmuss50.mod-publish-plugin") version "2.2.1"
 }
 
 allprojects {
@@ -91,6 +93,39 @@ fun ModrinthExtension.configureCommon(loadersProperty: String, gameVersions: Lis
 }
 
 fun versionsOf(property: String) = (property(property) as String).split(",")
+
+// CF so no Paper plugins on it
+publishMods {
+    changelog.set(providers.gradleProperty("modrinth_changelog").map { asUtf8(it) }.orElse(""))
+    val versionType = property("modrinth_version_type") as String
+    type.set(if (versionType == "release") ReleaseType.STABLE else ReleaseType.of(versionType.uppercase()))
+    modLoaders.addAll(versionsOf("modrinth_fabric_loaders"))
+
+    fun curseforgeFabric(name: String, jar: TaskProvider<ShadowJar>, title: String, versions: List<String>, java: JavaVersion) {
+        curseforge(name) {
+            accessToken.set(providers.gradleProperty("CURSEFORGE_TOKEN"))
+            projectId.set(property("curseforge_id") as String)
+            file.set(jar.flatMap { it.archiveFile })
+            displayName.set(title)
+            minecraftVersions.addAll(versions)
+            javaVersions.add(java)
+            client.set(true)
+            server.set(true)
+            requires("fabric-api", "midnightlib")
+        }
+    }
+
+    curseforgeFabric(
+        "curseforge", tasks.shadowJar,
+        "StandOnTheLetter $version (Fabric)",
+        versionsOf("modrinth_game_versions"), JavaVersion.VERSION_25
+    )
+    curseforgeFabric(
+        "curseforgeLegacy", legacyShadowJar,
+        "StandOnTheLetter $version (Fabric, MC 1.21.x)",
+        versionsOf("modrinth_legacy_game_versions"), JavaVersion.VERSION_21
+    )
+}
 
 modrinth {
     configureCommon("modrinth_fabric_loaders", versionsOf("modrinth_game_versions"), true)
