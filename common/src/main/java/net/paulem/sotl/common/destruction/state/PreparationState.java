@@ -20,6 +20,7 @@ public class PreparationState<W, K, MD extends DestroyedBlock, ME extends Stored
             for (K chunk : area.chunks()) {
                 context.getChunkStartHeights().merge(context.chunkKey(chunk), area.startHeight(), Math::max);
                 context.addChunk(chunk);
+                context.addChunkLetter(chunk, area.locale());
             }
         }
 

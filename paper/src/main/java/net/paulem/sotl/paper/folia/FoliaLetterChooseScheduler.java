@@ -3,8 +3,12 @@ package net.paulem.sotl.paper.folia;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.title.Title;
 import net.paulem.sotl.common.destruction.DestructionRunner;
+import net.paulem.sotl.common.language.BlockName;
+import net.paulem.sotl.common.language.Languages;
+import net.paulem.sotl.common.language.Round;
 import net.paulem.sotl.common.scheduler.BlockSurvey;
 import net.paulem.sotl.common.scheduler.SurveyRegion;
+import net.paulem.sotl.paper.PaperBlocks;
 import net.paulem.sotl.paper.scheduler.PaperLetterChooseScheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.ChunkSnapshot;
@@ -24,6 +28,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 
 /**
  * Folia flavour of {@link PaperLetterChooseScheduler}: it is ticked by the global region, and everything that touches
@@ -34,7 +39,8 @@ public class FoliaLetterChooseScheduler extends PaperLetterChooseScheduler {
 
     private final Plugin plugin;
 
-    public FoliaLetterChooseScheduler(Plugin plugin) {
+    public FoliaLetterChooseScheduler(Plugin plugin, Languages languages) {
+        super(languages);
         this.plugin = plugin;
     }
 
@@ -62,15 +68,15 @@ public class FoliaLetterChooseScheduler extends PaperLetterChooseScheduler {
                     }
 
                     Location location = player.getLocation();
-                    List<String> inventoryBlocks = new ArrayList<>();
+                    List<BlockName> inventoryBlocks = new ArrayList<>();
                     for (ItemStack stack : player.getInventory().getContents()) {
                         if (stack != null && stack.getType().isBlock()) {
-                            inventoryBlocks.add(stack.getType().name());
+                            inventoryBlocks.add(PaperBlocks.name(stack.getType()));
                         }
                     }
 
                     synchronized (survey) {
-                        survey.addPlayer();
+                        survey.addPlayer(player.locale().toString());
                         region.addPlayer(location.getBlockX(), location.getBlockY(), location.getBlockZ());
                         inventoryBlocks.forEach(survey::addInventoryBlock);
                     }
@@ -93,7 +99,7 @@ public class FoliaLetterChooseScheduler extends PaperLetterChooseScheduler {
 
         Map<Material, Integer> counts = new ConcurrentHashMap<>();
         Countdown slicesDone = new Countdown(slices.size(), () -> {
-            counts.forEach((type, count) -> survey.addBlocks(type.name(), count));
+            counts.forEach((type, count) -> survey.addBlocks(PaperBlocks.name(type), count));
             result.complete(survey);
         });
 
@@ -126,10 +132,10 @@ public class FoliaLetterChooseScheduler extends PaperLetterChooseScheduler {
     }
 
     @Override
-    protected void send(World world, Title title, Sound sound) {
+    protected void send(World world, Function<Player, Title> title, Sound sound) {
         for (Player player : world.getPlayers()) {
             player.getScheduler().run(plugin, task -> {
-                player.showTitle(title);
+                player.showTitle(title.apply(player));
                 if (sound != null) {
                     player.playSound(sound);
                 }
@@ -138,8 +144,8 @@ public class FoliaLetterChooseScheduler extends PaperLetterChooseScheduler {
     }
 
     @Override
-    protected DestructionRunner createDestruction(World world, char letter) {
-        return DestructionRunner.of(new FoliaDestruction(plugin, world, letter)::tick);
+    protected DestructionRunner createDestruction(World world, Round round) {
+        return DestructionRunner.of(new FoliaDestruction(plugin, world, round)::tick);
     }
 
     /** Runs the action once it has itself been run the given number of times. */

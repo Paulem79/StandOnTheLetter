@@ -1,0 +1,23 @@
+{
+  "sotl.midnightconfig.title": "StandOnTheLetter",
+  "sotl.midnightconfig.category.round": "Rondas",
+  "sotl.midnightconfig.category.area": "Zona",
+  "sotl.midnightconfig.category.letter": "Sorteo",
+  "sotl.midnightconfig.category.messages": "Mensajes",
+  "sotl.midnightconfig.category.performance": "Rendimiento",
+  "sotl.midnightconfig.roundIntervalSeconds": "Tiempo entre rondas (s)",
+  "sotl.midnightconfig.destructionDelaySeconds": "Retraso antes de la destrucción (s)",
+  "sotl.midnightconfig.restoreDelaySeconds": "Retraso antes de la restauración (s)",
+  "sotl.midnightconfig.playerChunkRadius": "Radio en chunks alrededor de los jugadores",
+  "sotl.midnightconfig.playerHeightMargin": "Altura destruida por encima de los pies",
+  "sotl.midnightconfig.surveyDepth": "Profundidad analizada bajo los pies",
+  "sotl.midnightconfig.rarityExponent": "Bonificación a los bloques raros",
+  "sotl.midnightconfig.inventoryWeightMultiplier": "Multiplicador de los bloques del inventario",
+  "sotl.midnightconfig.spinningText": "Mientras giran las letras",
+  "sotl.midnightconfig.finalText": "Letra elegida ({seconds} = retraso)",
+  "sotl.midnightconfig.destructionText": "Destrucción",
+  "sotl.midnightconfig.maxMillisPerTick": "Tiempo máximo por tick (ms)",
+  "sotl.message.spinning": "Sorteando...",
+  "sotl.message.final": "Desaparecen en {seconds} s",
+  "sotl.message.destruction": "¡Desaparecidos!"
+}

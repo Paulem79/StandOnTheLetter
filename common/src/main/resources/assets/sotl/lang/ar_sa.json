@@ -1,0 +1,23 @@
+{
+  "sotl.midnightconfig.title": "StandOnTheLetter",
+  "sotl.midnightconfig.category.round": "الجولات",
+  "sotl.midnightconfig.category.area": "المنطقة",
+  "sotl.midnightconfig.category.letter": "سحب الحرف",
+  "sotl.midnightconfig.category.messages": "الرسائل",
+  "sotl.midnightconfig.category.performance": "الأداء",
+  "sotl.midnightconfig.roundIntervalSeconds": "الوقت بين الجولات (ث)",
+  "sotl.midnightconfig.destructionDelaySeconds": "المهلة قبل الاختفاء (ث)",
+  "sotl.midnightconfig.restoreDelaySeconds": "المهلة قبل الاستعادة (ث)",
+  "sotl.midnightconfig.playerChunkRadius": "نصف القطر بالقطع (Chunks) حول اللاعبين",
+  "sotl.midnightconfig.playerHeightMargin": "الارتفاع المزال فوق القدمين",
+  "sotl.midnightconfig.surveyDepth": "العمق المفحوص تحت القدمين",
+  "sotl.midnightconfig.rarityExponent": "مكافأة المكعبات النادرة",
+  "sotl.midnightconfig.inventoryWeightMultiplier": "مضاعف المكعبات في المخزون",
+  "sotl.midnightconfig.spinningText": "أثناء دوران الحروف",
+  "sotl.midnightconfig.finalText": "الحرف المختار ({seconds} = المهلة)",
+  "sotl.midnightconfig.destructionText": "الاختفاء",
+  "sotl.midnightconfig.maxMillisPerTick": "أقصى وقت لكل تيك (مللي ثانية)",
+  "sotl.message.spinning": "جارٍ اختيار الحرف...",
+  "sotl.message.final": "ستختفي خلال {seconds} ث",
+  "sotl.message.destruction": "اختفت!"
+}

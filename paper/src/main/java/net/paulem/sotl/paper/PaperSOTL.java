@@ -2,7 +2,7 @@ package net.paulem.sotl.paper;
 
 import net.paulem.sotl.common.SOTL;
 import net.paulem.sotl.common.wrapper.LoggerWrapper;
-import net.paulem.sotl.common.utils.AlphabetUtils;
+import net.paulem.sotl.common.language.Languages;
 import net.paulem.sotl.paper.config.PaperConfig;
 import net.paulem.sotl.paper.config.ReloadCommand;
 import net.paulem.sotl.paper.logger.PaperLoggerWrapper;
@@ -14,6 +14,7 @@ import org.bukkit.Material;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Objects;
 
 public class PaperSOTL extends JavaPlugin implements SOTL<PaperSOTL> {
@@ -21,6 +22,7 @@ public class PaperSOTL extends JavaPlugin implements SOTL<PaperSOTL> {
 
     private static PaperSOTL instance;
     private LoggerWrapper logger;
+    private Languages languages;
 
     @Override
     public void onEnable() {
@@ -33,13 +35,15 @@ public class PaperSOTL extends JavaPlugin implements SOTL<PaperSOTL> {
         config.load();
         Objects.requireNonNull(getCommand("sotl")).setExecutor(new ReloadCommand(config));
 
-        initLetterWeights();
+        initLanguages();
+        Bukkit.getPluginManager().registerEvents(new LanguageListener(languages), this);
+        Bukkit.getOnlinePlayers().forEach(player -> languages.get(player.locale().toString()));
 
         if (isFolia()) {
-            FoliaLetterChooseScheduler scheduler = new FoliaLetterChooseScheduler(this);
+            FoliaLetterChooseScheduler scheduler = new FoliaLetterChooseScheduler(this, languages);
             Bukkit.getGlobalRegionScheduler().runAtFixedRate(this, task -> scheduler.tick(), 1L, 1L);
         } else {
-            Bukkit.getScheduler().runTaskTimer(this, new PaperLetterChooseScheduler(), 0L, 1L);
+            Bukkit.getScheduler().runTaskTimer(this, new PaperLetterChooseScheduler(languages), 0L, 1L);
         }
 
         new Metrics(this, BSTATS_ID);
@@ -56,19 +60,25 @@ public class PaperSOTL extends JavaPlugin implements SOTL<PaperSOTL> {
         }
     }
 
-    private void initLetterWeights() {
-        AlphabetUtils.computeAndSetWeights(
+    private void initLanguages() {
+        languages = new Languages(
                 Arrays.stream(Material.values())
                         .filter(m -> m.isBlock() && !m.isAir() && !m.isLegacy())
+                        .map(PaperBlocks::name)
                         .toList(),
-                Material::name,
-                AlphabetUtils.DEFAULT_MIN_BLOCK_COUNT
+                Bukkit.getMinecraftVersion(),
+                getDataFolder().toPath().resolve("lang"),
+                locale -> Map.of(),
+                logger
         );
     }
 
     @Override
     public void onDisable() {
         logger().info("SOTL disabled!");
+        if (languages != null) {
+            languages.close();
+        }
 
         super.onDisable();
     }

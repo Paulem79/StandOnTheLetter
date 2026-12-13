@@ -16,5 +16,8 @@
   "sotl.midnightconfig.spinningText": "Pendant le défilement",
   "sotl.midnightconfig.finalText": "Lettre choisie ({seconds} = délai)",
   "sotl.midnightconfig.destructionText": "Destruction",
-  "sotl.midnightconfig.maxMillisPerTick": "Temps maximal par tick (ms)"
+  "sotl.midnightconfig.maxMillisPerTick": "Temps maximal par tick (ms)",
+  "sotl.message.spinning": "Tirage en cours...",
+  "sotl.message.final": "Disparition dans {seconds} s",
+  "sotl.message.destruction": "Disparus !"
 }

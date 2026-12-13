@@ -1,7 +1,6 @@
 package net.paulem.sotl.fabric.destruction;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
@@ -26,7 +25,10 @@ import net.minecraft.world.phys.AABB;
 import net.paulem.sotl.common.SOTLSettings;
 import net.paulem.sotl.common.destruction.DestructionContext;
 import net.paulem.sotl.common.destruction.PlayerArea;
+import net.paulem.sotl.common.language.Messages;
+import net.paulem.sotl.common.language.Round;
 import net.paulem.sotl.common.utils.ChunkUtils;
+import net.paulem.sotl.fabric.FabricBlocks;
 import net.paulem.sotl.fabric.destruction.model.FabricDestroyedBlock;
 import net.paulem.sotl.fabric.destruction.model.FabricStoredEntity;
 import net.paulem.sotl.fabric.utils.ContainerUtils;
@@ -37,8 +39,8 @@ public class FabricDestructionContext extends DestructionContext<ServerLevel, Le
     /** Sends the change to the clients without any side effect: no neighbor update, no drop, no falling block. */
     private static final int SILENT_UPDATE = Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS;
 
-    public FabricDestructionContext(ServerLevel world, char letter) {
-        super(world, letter);
+    public FabricDestructionContext(ServerLevel world, Round round) {
+        super(world, round);
     }
 
     @Override
@@ -61,7 +63,8 @@ public class FabricDestructionContext extends DestructionContext<ServerLevel, Le
     public void announceDestruction() {
         for (ServerPlayer player : getWorld().players()) {
             player.connection.send(new ClientboundSetTitlesAnimationPacket(0, 70, 10));
-            player.connection.send(new ClientboundSetTitleTextPacket(Component.literal(SOTLSettings.config().destructionText())));
+            player.connection.send(new ClientboundSetTitleTextPacket(Component.literal(Messages.DESTRUCTION.translate(
+                    SOTLSettings.config().destructionText(), player.clientInformation().language()))));
             player.connection.send(new ClientboundSetSubtitleTextPacket(Component.empty()));
         }
     }
@@ -72,7 +75,8 @@ public class FabricDestructionContext extends DestructionContext<ServerLevel, Le
                 .filter(player -> !player.isSpectator())
                 .map(player -> new PlayerArea<>(
                         Math.min(topY(), player.getBlockY() + SOTLSettings.config().playerHeightMargin()),
-                        chunksAround(player)
+                        chunksAround(player),
+                        player.clientInformation().language()
                 ))
                 .toList();
     }
@@ -103,7 +107,7 @@ public class FabricDestructionContext extends DestructionContext<ServerLevel, Le
         BlockPos pos = new BlockPos(chunkPos.getMinBlockX() + x, y, chunkPos.getMinBlockZ() + z);
         BlockState state = getWorld().getBlockState(pos);
 
-        if (state.isAir() || !shouldDestroy(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath())) {
+        if (state.isAir() || !shouldDestroy(chunk, FabricBlocks.name(state.getBlock()))) {
             return;
         }
 

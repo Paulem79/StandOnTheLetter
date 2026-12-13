@@ -21,6 +21,7 @@ letter:
   inventory-weight-multiplier: 1.1
 
 messages:
+  # Default messages are translated for each player
   # Shown under the letters while they spin
   spinning: "Spinning..."
   # Shown under the chosen letter. {seconds} is replaced by destruction delay.

@@ -1,0 +1,23 @@
+{
+  "sotl.midnightconfig.title": "StandOnTheLetter",
+  "sotl.midnightconfig.category.round": "Раунды",
+  "sotl.midnightconfig.category.area": "Зона",
+  "sotl.midnightconfig.category.letter": "Выбор буквы",
+  "sotl.midnightconfig.category.messages": "Сообщения",
+  "sotl.midnightconfig.category.performance": "Производительность",
+  "sotl.midnightconfig.roundIntervalSeconds": "Время между раундами (с)",
+  "sotl.midnightconfig.destructionDelaySeconds": "Задержка перед исчезновением (с)",
+  "sotl.midnightconfig.restoreDelaySeconds": "Задержка перед восстановлением (с)",
+  "sotl.midnightconfig.playerChunkRadius": "Радиус в чанках вокруг игроков",
+  "sotl.midnightconfig.playerHeightMargin": "Высота исчезновения над ногами",
+  "sotl.midnightconfig.surveyDepth": "Глубина анализа под ногами",
+  "sotl.midnightconfig.rarityExponent": "Бонус редким блокам",
+  "sotl.midnightconfig.inventoryWeightMultiplier": "Множитель блоков из инвентаря",
+  "sotl.midnightconfig.spinningText": "Во время прокрутки букв",
+  "sotl.midnightconfig.finalText": "Буква выбрана ({seconds} = задержка)",
+  "sotl.midnightconfig.destructionText": "Исчезновение",
+  "sotl.midnightconfig.maxMillisPerTick": "Максимальное время за тик (мс)",
+  "sotl.message.spinning": "Выбираем букву...",
+  "sotl.message.final": "Исчезнут через {seconds} с",
+  "sotl.message.destruction": "Исчезли!"
+}
