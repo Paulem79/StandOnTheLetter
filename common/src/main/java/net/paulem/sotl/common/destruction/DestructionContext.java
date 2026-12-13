@@ -64,14 +64,27 @@ public abstract class DestructionContext<W, K, MD extends DestroyedBlock, ME ext
     /** Destroys the block if it must be, and records it in {@link #getDestroyedBlocks()}. */
     public abstract void destroyBlockAt(K chunk, int x, int y, int z);
 
-    public abstract void restoreBlock(MD block);
-
     /** Whether nothing was placed where the block was: air, or a fluid which only flowed in. */
     protected abstract boolean isFree(MD block);
+
+    /** Puts the block and its contents back. */
+    protected abstract void placeBlock(MD block);
+
+    /** Drops the items the destroyed block contained, when it cannot be put back. */
+    protected abstract void dropContents(MD block);
 
     public abstract void restoreEntity(ME entity);
 
     // ---- Shared logic ----
+
+    /** Puts the block back, unless another one was placed there since: that one stays. */
+    public final void restoreBlock(MD block) {
+        if (isFree(block)) {
+            placeBlock(block);
+        } else {
+            dropContents(block);
+        }
+    }
 
     public void addChunkLetter(K chunk, String locale) {
         chunkLetters.computeIfAbsent(chunkKey(chunk), key -> new HashSet<>()).add(round.letter(locale));

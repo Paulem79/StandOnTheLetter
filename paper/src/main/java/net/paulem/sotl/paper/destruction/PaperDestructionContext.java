@@ -97,15 +97,15 @@ public class PaperDestructionContext extends DestructionContext<World, Chunk, Pa
     }
 
     @Override
-    public void restoreBlock(PaperDestroyedBlock block) {
+    protected void placeBlock(PaperDestroyedBlock block) {
         Block target = block.pos().getBlock();
-        if (!isFree(block)) {
-            ContainerUtils.dropContents(target, block.contents());
-            return;
-        }
-
         target.setBlockData(block.state(), false);
         ContainerUtils.restoreContainer(target, block.contents());
+    }
+
+    @Override
+    protected void dropContents(PaperDestroyedBlock block) {
+        ContainerUtils.dropContents(block.pos().getBlock(), block.contents());
     }
 
     @Override

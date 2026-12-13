@@ -118,14 +118,14 @@ public class FabricDestructionContext extends DestructionContext<ServerLevel, Le
     }
 
     @Override
-    public void restoreBlock(FabricDestroyedBlock block) {
-        if (!isFree(block)) {
-            ContainerUtils.dropContents(getWorld(), block.pos(), block.contents());
-            return;
-        }
-
+    protected void placeBlock(FabricDestroyedBlock block) {
         getWorld().setBlock(block.pos(), block.state(), SILENT_UPDATE);
         ContainerUtils.restoreContainer(getWorld(), block.pos(), block.contents());
+    }
+
+    @Override
+    protected void dropContents(FabricDestroyedBlock block) {
+        ContainerUtils.dropContents(getWorld(), block.pos(), block.contents());
     }
 
     @Override
