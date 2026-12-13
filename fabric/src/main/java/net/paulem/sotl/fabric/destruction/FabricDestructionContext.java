@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -118,8 +119,19 @@ public class FabricDestructionContext extends DestructionContext<ServerLevel, Le
 
     @Override
     public void restoreBlock(FabricDestroyedBlock block) {
+        if (!isFree(block)) {
+            ContainerUtils.dropContents(getWorld(), block.pos(), block.contents());
+            return;
+        }
+
         getWorld().setBlock(block.pos(), block.state(), SILENT_UPDATE);
         ContainerUtils.restoreContainer(getWorld(), block.pos(), block.contents());
+    }
+
+    @Override
+    protected boolean isFree(FabricDestroyedBlock block) {
+        BlockState state = getWorld().getBlockState(block.pos());
+        return state.isAir() || state.getBlock() instanceof LiquidBlock && !state.getFluidState().isSource();
     }
 
     @Override

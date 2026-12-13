@@ -44,6 +44,8 @@ final class FoliaDestruction {
     private final Plugin plugin;
     private final World world;
     private final Round round;
+    /** Only used to restore blocks, from the region threads. */
+    private final FoliaRestoreContext restorer;
 
     private final Map<Long, ChunkJob> jobs = new ConcurrentHashMap<>();
     /** Tasks of the current phase still running. */
@@ -57,6 +59,7 @@ final class FoliaDestruction {
         this.plugin = plugin;
         this.world = world;
         this.round = round;
+        this.restorer = new FoliaRestoreContext(world, round);
     }
 
     /** @return {@code true} once the destruction lifecycle has finished */
@@ -278,10 +281,7 @@ final class FoliaDestruction {
                 }
 
                 while (blockIndex >= 0) {
-                    PaperDestroyedBlock destroyed = destroyedBlocks.get(blockIndex--);
-                    Block target = destroyed.pos().getBlock();
-                    target.setBlockData(destroyed.state(), false);
-                    ContainerUtils.restoreContainer(target, destroyed.contents());
+                    restorer.restoreBlock(destroyedBlocks.get(blockIndex--));
 
                     if (isOutOfBudget(start)) {
                         runNextTick(this::restoreStep);

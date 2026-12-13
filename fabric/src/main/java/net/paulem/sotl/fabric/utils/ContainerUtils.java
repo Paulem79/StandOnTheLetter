@@ -2,6 +2,7 @@ package net.paulem.sotl.fabric.utils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
+import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -26,6 +27,19 @@ public final class ContainerUtils {
             return contents;
         }
         return null;
+    }
+
+    /** Drops the items of a container which cannot be put back. */
+    public static void dropContents(Level level, BlockPos pos, List<ItemStack> contents) {
+        if (contents == null) {
+            return;
+        }
+
+        for (ItemStack stack : contents) {
+            if (!stack.isEmpty()) {
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
+            }
+        }
     }
 
     public static void restoreContainer(Level level, BlockPos pos, List<ItemStack> contents) {

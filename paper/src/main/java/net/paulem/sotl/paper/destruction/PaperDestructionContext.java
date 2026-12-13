@@ -17,6 +17,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.Levelled;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -98,8 +99,20 @@ public class PaperDestructionContext extends DestructionContext<World, Chunk, Pa
     @Override
     public void restoreBlock(PaperDestroyedBlock block) {
         Block target = block.pos().getBlock();
+        if (!isFree(block)) {
+            ContainerUtils.dropContents(target, block.contents());
+            return;
+        }
+
         target.setBlockData(block.state(), false);
         ContainerUtils.restoreContainer(target, block.contents());
+    }
+
+    @Override
+    protected boolean isFree(PaperDestroyedBlock block) {
+        Block target = block.pos().getBlock();
+        return target.getType().isAir()
+                || target.isLiquid() && target.getBlockData() instanceof Levelled fluid && fluid.getLevel() != 0;
     }
 
     @Override

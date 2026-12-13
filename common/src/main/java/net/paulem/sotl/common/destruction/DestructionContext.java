@@ -66,6 +66,9 @@ public abstract class DestructionContext<W, K, MD extends DestroyedBlock, ME ext
 
     public abstract void restoreBlock(MD block);
 
+    /** Whether nothing was placed where the block was: air, or a fluid which only flowed in. */
+    protected abstract boolean isFree(MD block);
+
     public abstract void restoreEntity(ME entity);
 
     // ---- Shared logic ----

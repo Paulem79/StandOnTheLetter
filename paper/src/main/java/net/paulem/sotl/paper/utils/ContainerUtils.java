@@ -38,6 +38,19 @@ public final class ContainerUtils {
         return null;
     }
 
+    /** Drops the items of a container which cannot be put back. */
+    public static void dropContents(Block block, ItemStack[] contents) {
+        if (contents == null) {
+            return;
+        }
+
+        for (ItemStack item : contents) {
+            if (item != null && !item.getType().isAir()) {
+                block.getWorld().dropItemNaturally(block.getLocation(), item);
+            }
+        }
+    }
+
     public static void restoreContainer(Block block, ItemStack[] contents) {
         if (contents == null) {
             return;
