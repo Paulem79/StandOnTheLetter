@@ -10,14 +10,14 @@
   "sotl.midnightconfig.restoreDelaySeconds": "Delay before restoration (s)",
   "sotl.midnightconfig.playerChunkRadius": "Chunk radius around players",
   "sotl.midnightconfig.playerHeightMargin": "Height destroyed above the feet",
-  "sotl.midnightconfig.language": "Language of letters and blocks",
-  "sotl.midnightconfig.enum.Language.EN": "English",
-  "sotl.midnightconfig.enum.Language.UK": "Українська",
   "sotl.midnightconfig.surveyDepth": "Depth scanned below the feet",
   "sotl.midnightconfig.rarityExponent": "Rare blocks bonus",
   "sotl.midnightconfig.inventoryWeightMultiplier": "Inventory blocks multiplier",
   "sotl.midnightconfig.spinningText": "While the letters spin",
   "sotl.midnightconfig.finalText": "Letter chosen ({seconds} = delay)",
   "sotl.midnightconfig.destructionText": "Destruction",
-  "sotl.midnightconfig.maxMillisPerTick": "Max time per tick (ms)"
+  "sotl.midnightconfig.maxMillisPerTick": "Max time per tick (ms)",
+  "sotl.message.spinning": "Spinning...",
+  "sotl.message.final": "Gone in {seconds}s",
+  "sotl.message.destruction": "Gone!"
 }
