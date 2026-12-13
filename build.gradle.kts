@@ -117,12 +117,12 @@ publishMods {
 
     curseforgeFabric(
         "curseforge", tasks.shadowJar,
-        "StandOnTheLetter $version (Fabric)",
+        "StandOnTheLetter ${project.version} (Fabric)",
         versionsOf("modrinth_game_versions"), JavaVersion.VERSION_25
     )
     curseforgeFabric(
         "curseforgeLegacy", legacyShadowJar,
-        "StandOnTheLetter $version (Fabric, MC 1.21.x)",
+        "StandOnTheLetter ${project.version} (Fabric, MC 1.21.x)",
         versionsOf("modrinth_legacy_game_versions"), JavaVersion.VERSION_21
     )
 }
