@@ -55,6 +55,6 @@ tasks {
     }
 
     runServer {
-        minecraftVersion("26.3")
+        minecraftVersion("26.4.1")
     }
 }

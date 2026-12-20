@@ -1,15 +1,15 @@
 plugins {
-    id("net.fabricmc.fabric-loom") version "1.19.4"
+    id("net.fabricmc.fabric-loom") version "1.19.7"
     java
 }
 
 dependencies {
     implementation(project(":common"))
 
-    minecraft("com.mojang:minecraft:26.3")
+    minecraft("com.mojang:minecraft:26.4.1")
     implementation("net.fabricmc:fabric-loader:0.20.1")
-    implementation("net.fabricmc.fabric-api:fabric-api:0.162.0+26.3")
-    implementation("maven.modrinth:midnightlib:1.10.0+26.3-fabric")
+    implementation("net.fabricmc.fabric-api:fabric-api:0.170.0+26.4.1")
+    implementation("maven.modrinth:midnightlib:1.10.1+26.4-fabric")
 }
 
 tasks.processResources {
