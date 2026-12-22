@@ -21,4 +21,9 @@ public class WaitingState<C extends DestructionContext<?, ?, ?, ?>> implements D
         }
         return this;
     }
+
+    @Override
+    public DestructionState<C> cancel() {
+        return next.get();
+    }
 }

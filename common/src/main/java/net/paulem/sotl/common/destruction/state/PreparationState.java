@@ -36,4 +36,9 @@ public class PreparationState<W, K, MD extends DestroyedBlock, ME extends Stored
 
         return new DestroyingState<>();
     }
+
+    @Override
+    public DestructionState<DestructionContext<W, K, MD, ME>> cancel() {
+        return null;
+    }
 }

@@ -1,16 +1,18 @@
 package net.paulem.sotl.paper;
 
+import net.paulem.sotl.api.SOTLApi;
 import net.paulem.sotl.common.SOTL;
 import net.paulem.sotl.common.wrapper.LoggerWrapper;
 import net.paulem.sotl.common.language.Languages;
 import net.paulem.sotl.paper.config.PaperConfig;
-import net.paulem.sotl.paper.config.ReloadCommand;
+import net.paulem.sotl.paper.config.SOTLCommand;
 import net.paulem.sotl.paper.logger.PaperLoggerWrapper;
 import net.paulem.sotl.paper.scheduler.PaperLetterChooseScheduler;
 import net.paulem.sotl.paper.folia.FoliaLetterChooseScheduler;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Arrays;
@@ -23,6 +25,7 @@ public class PaperSOTL extends JavaPlugin implements SOTL<PaperSOTL> {
     private static PaperSOTL instance;
     private LoggerWrapper logger;
     private Languages languages;
+    private PaperLetterChooseScheduler scheduler;
 
     @Override
     public void onEnable() {
@@ -33,18 +36,20 @@ public class PaperSOTL extends JavaPlugin implements SOTL<PaperSOTL> {
 
         PaperConfig config = new PaperConfig(this);
         config.load();
-        Objects.requireNonNull(getCommand("sotl")).setExecutor(new ReloadCommand(config));
 
         initLanguages();
         Bukkit.getPluginManager().registerEvents(new LanguageListener(languages), this);
         Bukkit.getOnlinePlayers().forEach(player -> languages.get(player.locale().toString()));
 
         if (isFolia()) {
-            FoliaLetterChooseScheduler scheduler = new FoliaLetterChooseScheduler(this, languages);
-            Bukkit.getGlobalRegionScheduler().runAtFixedRate(this, task -> scheduler.tick(), 1L, 1L);
+            FoliaLetterChooseScheduler folia = new FoliaLetterChooseScheduler(this, languages, logger);
+            Bukkit.getGlobalRegionScheduler().runAtFixedRate(this, task -> folia.tick(), 1L, 1L);
+            scheduler = folia;
         } else {
-            Bukkit.getScheduler().runTaskTimer(this, new PaperLetterChooseScheduler(languages), 0L, 1L);
+            scheduler = new PaperLetterChooseScheduler(languages, logger);
+            Bukkit.getScheduler().runTaskTimer(this, scheduler, 0L, 1L);
         }
+        Objects.requireNonNull(getCommand("sotl")).setExecutor(new SOTLCommand(config, scheduler));
 
         new Metrics(this, BSTATS_ID);
 
@@ -91,6 +96,11 @@ public class PaperSOTL extends JavaPlugin implements SOTL<PaperSOTL> {
     @Override
     public LoggerWrapper logger() {
         return logger;
+    }
+
+    /** Entry point for other plugins, available once this one is enabled. */
+    public SOTLApi<World> api() {
+        return scheduler;
     }
 
     public static PaperSOTL getInstance() {

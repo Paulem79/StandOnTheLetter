@@ -2,21 +2,28 @@ package net.paulem.sotl.fabric;
 
 import eu.midnightdust.lib.config.MidnightConfig;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.paulem.sotl.api.SOTLApi;
+import net.paulem.sotl.api.SOTLListener;
 import net.paulem.sotl.common.SOTL;
 import net.paulem.sotl.common.SOTLSettings;
 import net.paulem.sotl.common.wrapper.LoggerWrapper;
 import net.paulem.sotl.common.language.Languages;
+import net.paulem.sotl.fabric.command.SOTLCommand;
 import net.paulem.sotl.fabric.config.FabricConfig;
 import net.paulem.sotl.fabric.logger.FabricLoggerWrapper;
 import net.paulem.sotl.fabric.scheduler.FabricLetterChooseScheduler;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.StreamSupport;
 
 public class FabricSOTL implements ModInitializer, SOTL<FabricSOTL> {
@@ -26,6 +33,8 @@ public class FabricSOTL implements ModInitializer, SOTL<FabricSOTL> {
     private final LoggerWrapper loggerWrapper = new FabricLoggerWrapper(LoggerFactory.getLogger(MOD_ID));
     private Languages languages;
     private FabricLetterChooseScheduler letterChooseScheduler;
+    /** Kept across servers, so mods register once */
+    private static final List<SOTLListener<ServerLevel>> LISTENERS = new CopyOnWriteArrayList<>();
 
     @Override
     public void onInitialize() {
@@ -33,11 +42,13 @@ public class FabricSOTL implements ModInitializer, SOTL<FabricSOTL> {
         logger().info("Initializing SOTL");
 
         MidnightConfig.register(MOD_ID, FabricConfig.class);
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
+                SOTLCommand.register(dispatcher, FabricSOTL::api));
 
         // Every mod has registered its blocks by then
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             languages = createLanguages();
-            letterChooseScheduler = new FabricLetterChooseScheduler(languages);
+            letterChooseScheduler = new FabricLetterChooseScheduler(languages, LISTENERS, loggerWrapper);
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
                 languages.get(handler.getPlayer().clientInformation().language()));
@@ -46,12 +57,15 @@ public class FabricSOTL implements ModInitializer, SOTL<FabricSOTL> {
             // "Reload" config when changes are made in game
             // Maybe updated too often ? Maybe but I don't think lol (yeah I'm talking to myself and SO WHAT, nobody will ever read my comments so that's okay ig)
             SOTLSettings.apply(FabricConfig.toConfig());
-            letterChooseScheduler.tick(server);
+            if (letterChooseScheduler != null) {
+                letterChooseScheduler.tick(server);
+            }
         });
 
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             logger().info("SOTL disabled!");
             languages.close();
+            letterChooseScheduler = null;
         });
     }
 
@@ -69,6 +83,27 @@ public class FabricSOTL implements ModInitializer, SOTL<FabricSOTL> {
                 locale -> FabricModTranslations.blockNames(locale, loggerWrapper),
                 loggerWrapper
         );
+    }
+
+    /**
+     * Entry point for other mods.
+     *
+     * @throws IllegalStateException if no server is running: it is available from {@code SERVER_STARTED} on
+     */
+    public static SOTLApi<ServerLevel> api() {
+        if (instance == null || instance.letterChooseScheduler == null) {
+            throw new IllegalStateException("SOTL is only available while a server is running");
+        }
+        return instance.letterChooseScheduler;
+    }
+
+    /** Can be called at any time, mod initialization included. */
+    public static void addListener(SOTLListener<ServerLevel> listener) {
+        LISTENERS.add(listener);
+    }
+
+    public static void removeListener(SOTLListener<ServerLevel> listener) {
+        LISTENERS.remove(listener);
     }
 
     @Override

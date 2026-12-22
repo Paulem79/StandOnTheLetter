@@ -7,6 +7,7 @@ import net.kyori.adventure.title.Title;
 import net.paulem.sotl.common.destruction.DestructionRunner;
 import net.paulem.sotl.common.language.Languages;
 import net.paulem.sotl.common.language.Round;
+import net.paulem.sotl.common.wrapper.LoggerWrapper;
 import net.paulem.sotl.common.scheduler.BlockSurvey;
 import net.paulem.sotl.common.scheduler.LetterChooseScheduler;
 import net.paulem.sotl.common.scheduler.LetterDisplay;
@@ -28,12 +29,13 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
 
 public class PaperLetterChooseScheduler extends LetterChooseScheduler<World, UUID> {
 
-    public PaperLetterChooseScheduler(Languages languages) {
-        super(languages);
+    public PaperLetterChooseScheduler(Languages languages, LoggerWrapper logger) {
+        super(languages, new CopyOnWriteArrayList<>(), logger);
     }
 
     @Override

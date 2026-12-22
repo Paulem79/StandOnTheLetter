@@ -22,6 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.paulem.sotl.api.SOTLListener;
 import net.paulem.sotl.common.destruction.DestructionRunner;
 import net.paulem.sotl.common.language.Languages;
 import net.paulem.sotl.common.language.Round;
@@ -29,18 +30,20 @@ import net.paulem.sotl.common.scheduler.BlockSurvey;
 import net.paulem.sotl.common.scheduler.LetterChooseScheduler;
 import net.paulem.sotl.common.scheduler.LetterDisplay;
 import net.paulem.sotl.common.scheduler.SurveyRegion;
+import net.paulem.sotl.common.wrapper.LoggerWrapper;
 import net.paulem.sotl.fabric.FabricBlocks;
 import net.paulem.sotl.fabric.destruction.FabricDestructionContext;
 
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 public class FabricLetterChooseScheduler extends LetterChooseScheduler<ServerLevel, ResourceKey<Level>> {
     private MinecraftServer server;
 
-    public FabricLetterChooseScheduler(Languages languages) {
-        super(languages);
+    public FabricLetterChooseScheduler(Languages languages, List<SOTLListener<ServerLevel>> listeners, LoggerWrapper logger) {
+        super(languages, listeners, logger);
     }
 
     public void tick(MinecraftServer server) {

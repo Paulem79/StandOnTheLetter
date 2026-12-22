@@ -28,6 +28,11 @@ public class DestroyingState<W, K, MD extends DestroyedBlock, ME extends StoredE
     }
 
     @Override
+    public DestructionState<DestructionContext<W, K, MD, ME>> cancel() {
+        return new RestoringState<>();
+    }
+
+    @Override
     public DestructionState<DestructionContext<W, K, MD, ME>> tick(DestructionContext<W, K, MD, ME> context, long startTime) {
         List<K> targetChunks = context.getTargetChunks();
 

@@ -21,4 +21,14 @@ public interface DestructionState<C extends DestructionContext<?, ?, ?, ?>> {
      *         or {@code null} if the destruction lifecycle has finished.
      */
     DestructionState<C> tick(C context, long startTime);
+
+    /**
+     * Called when the destruction is cancelled.
+     *
+     * @return the state which undoes what was done so far, {@code this} if this state already does, or {@code null} if
+     *         there is nothing to undo
+     */
+    default DestructionState<C> cancel() {
+        return this;
+    }
 }

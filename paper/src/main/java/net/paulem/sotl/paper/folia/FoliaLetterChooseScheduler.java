@@ -6,6 +6,7 @@ import net.paulem.sotl.common.destruction.DestructionRunner;
 import net.paulem.sotl.common.language.BlockName;
 import net.paulem.sotl.common.language.Languages;
 import net.paulem.sotl.common.language.Round;
+import net.paulem.sotl.common.wrapper.LoggerWrapper;
 import net.paulem.sotl.common.scheduler.BlockSurvey;
 import net.paulem.sotl.common.scheduler.SurveyRegion;
 import net.paulem.sotl.paper.PaperBlocks;
@@ -39,8 +40,8 @@ public class FoliaLetterChooseScheduler extends PaperLetterChooseScheduler {
 
     private final Plugin plugin;
 
-    public FoliaLetterChooseScheduler(Plugin plugin, Languages languages) {
-        super(languages);
+    public FoliaLetterChooseScheduler(Plugin plugin, Languages languages, LoggerWrapper logger) {
+        super(languages, logger);
         this.plugin = plugin;
     }
 
@@ -145,7 +146,8 @@ public class FoliaLetterChooseScheduler extends PaperLetterChooseScheduler {
 
     @Override
     protected DestructionRunner createDestruction(World world, Round round) {
-        return DestructionRunner.of(new FoliaDestruction(plugin, world, round)::tick);
+        FoliaDestruction destruction = new FoliaDestruction(plugin, world, round);
+        return DestructionRunner.of(destruction::tick, destruction::cancel);
     }
 
     /** Runs the action once it has itself been run the given number of times. */

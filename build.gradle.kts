@@ -64,6 +64,38 @@ val legacyShadowJar by tasks.registering(ShadowJar::class) {
 // Looked up lazily: the paper project is configured after this one
 val paperJar = provider { project(":paper").tasks.named<AbstractArchiveTask>("shadowJar").get() }
 
+// API artifacts for other mods and plugins: the released jars, which contain the common module, and their sources
+apply(plugin = "maven-publish")
+
+configure<PublishingExtension> {
+    repositories {
+        maven("https://maven.paulem.net/releases") {
+            name = "paulem"
+            credentials {
+                username = providers.environmentVariable("MAVEN_USERNAME").orNull
+                password = providers.environmentVariable("MAVEN_PASSWORD").orNull
+            }
+        }
+    }
+
+    fun apiArtifact(artifact: String, jar: Any, module: String) {
+        val sources = tasks.register<Jar>("${artifact}SourcesJar") {
+            archiveBaseName.set(artifact)
+            archiveClassifier.set("sources")
+            from("common/src/main/java", "common/src/main/resources", "$module/src/main/java")
+        }
+        publications.register<MavenPublication>(artifact) {
+            artifactId = artifact
+            artifact(jar) { classifier = null }
+            artifact(sources)
+        }
+    }
+
+    apiArtifact("sotl-fabric", tasks.shadowJar, "fabric")
+    apiArtifact("sotl-fabric-mc1.21", legacyShadowJar, "fabric")
+    apiArtifact("sotl-paper", paperJar, "paper")
+}
+
 tasks.build {
     dependsOn(tasks.shadowJar, legacyShadowJar, paperJar)
 }

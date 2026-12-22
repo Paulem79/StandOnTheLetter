@@ -54,12 +54,19 @@ final class FoliaDestruction {
     private Phase phase = Phase.PREPARE;
     private boolean prepareStarted = false;
     private int waitTicks;
+    /** Read by the region threads */
+    private volatile boolean cancelled = false;
 
     FoliaDestruction(Plugin plugin, World world, Round round) {
         this.plugin = plugin;
         this.world = world;
         this.round = round;
         this.restorer = new FoliaRestoreContext(world, round);
+    }
+
+    /** Stops destroying and restores as soon as the running jobs are done. */
+    void cancel() {
+        cancelled = true;
     }
 
     /** @return {@code true} once the destruction lifecycle has finished */
@@ -70,6 +77,10 @@ final class FoliaDestruction {
 
         switch (phase) {
             case PREPARE -> {
+                // Nothing was destroyed yet
+                if (cancelled) {
+                    return true;
+                }
                 if (!prepareStarted) {
                     prepareStarted = true;
                     return !prepare();
@@ -85,7 +96,7 @@ final class FoliaDestruction {
                 waitTicks = SOTLSettings.config().restoreDelayTicks();
             }
             case WAIT -> {
-                if (--waitTicks <= 0) {
+                if (cancelled || --waitTicks <= 0) {
                     phase = Phase.RESTORE;
                     dispatch(ChunkJob::restore);
                 }
@@ -211,7 +222,7 @@ final class FoliaDestruction {
             long start = System.nanoTime();
             try {
                 // A chunk which is not loaded is not ours to touch
-                if (world.isChunkLoaded(chunkX, chunkZ)) {
+                if (!cancelled && world.isChunkLoaded(chunkX, chunkZ)) {
                     Chunk chunk = world.getChunkAt(chunkX, chunkZ);
 
                     if (!entitiesStored) {
