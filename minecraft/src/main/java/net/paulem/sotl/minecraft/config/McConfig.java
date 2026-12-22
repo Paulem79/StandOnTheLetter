@@ -1,9 +1,9 @@
-package net.paulem.sotl.fabric.config;
+package net.paulem.sotl.minecraft.config;
 
 import eu.midnightdust.lib.config.MidnightConfig;
 import net.paulem.sotl.common.SOTLConfig;
 
-public class FabricConfig extends MidnightConfig {
+public class McConfig extends MidnightConfig {
     private static final String ROUND = "round";
     private static final String AREA = "area";
     private static final String LETTER = "letter";

@@ -1,4 +1,4 @@
-package net.paulem.sotl.fabric.destruction;
+package net.paulem.sotl.minecraft.destruction;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -32,20 +32,20 @@ import net.paulem.sotl.common.destruction.PlayerArea;
 import net.paulem.sotl.common.language.Messages;
 import net.paulem.sotl.common.language.Round;
 import net.paulem.sotl.common.utils.ChunkUtils;
-import net.paulem.sotl.fabric.FabricBlocks;
-import net.paulem.sotl.fabric.destruction.model.FabricDestroyedBlock;
-import net.paulem.sotl.fabric.destruction.model.FabricStoredEntity;
-import net.paulem.sotl.fabric.utils.ContainerUtils;
+import net.paulem.sotl.minecraft.McBlocks;
+import net.paulem.sotl.minecraft.destruction.model.McDestroyedBlock;
+import net.paulem.sotl.minecraft.destruction.model.McStoredEntity;
+import net.paulem.sotl.minecraft.utils.ContainerUtils;
 
 import java.util.List;
 
-public class FabricDestructionContext extends DestructionContext<ServerLevel, LevelChunk, FabricDestroyedBlock, FabricStoredEntity> {
+public class McDestructionContext extends DestructionContext<ServerLevel, LevelChunk, McDestroyedBlock, McStoredEntity> {
     /** Sends the change to the clients without any side effect: no neighbor update, no drop, no falling block. */
     private static final int SILENT_UPDATE = Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS;
 
     private static final String ENTITIES = "entities";
 
-    public FabricDestructionContext(ServerLevel world, Round round) {
+    public McDestructionContext(ServerLevel world, Round round) {
         super(world, round);
     }
 
@@ -104,7 +104,7 @@ public class FabricDestructionContext extends DestructionContext<ServerLevel, Le
             entity.save(output);
             // Not entity.position() (bc not same name before 1.21.9)
             Vec3 position = new Vec3(entity.getX(), entity.getY(), entity.getZ());
-            getStoredEntities().add(new FabricStoredEntity(output.buildResult(), position));
+            getStoredEntities().add(new McStoredEntity(output.buildResult(), position));
             entity.discard();
         }
     }
@@ -115,34 +115,34 @@ public class FabricDestructionContext extends DestructionContext<ServerLevel, Le
         BlockPos pos = new BlockPos(chunkPos.getMinBlockX() + x, y, chunkPos.getMinBlockZ() + z);
         BlockState state = getWorld().getBlockState(pos);
 
-        if (state.isAir() || !shouldDestroy(chunk, FabricBlocks.name(state.getBlock()))) {
+        if (state.isAir() || !shouldDestroy(chunk, McBlocks.name(state.getBlock()))) {
             return;
         }
 
         List<ItemStack> contents = ContainerUtils.captureAndClearContainer(getWorld(), pos);
-        getDestroyedBlocks().add(new FabricDestroyedBlock(pos.immutable(), state, contents));
+        getDestroyedBlocks().add(new McDestroyedBlock(pos.immutable(), state, contents));
         getWorld().setBlock(pos, Blocks.AIR.defaultBlockState(), SILENT_UPDATE);
     }
 
     @Override
-    protected void placeBlock(FabricDestroyedBlock block) {
+    protected void placeBlock(McDestroyedBlock block) {
         getWorld().setBlock(block.pos(), block.state(), SILENT_UPDATE);
         ContainerUtils.restoreContainer(getWorld(), block.pos(), block.contents());
     }
 
     @Override
-    protected void dropContents(FabricDestroyedBlock block) {
+    protected void dropContents(McDestroyedBlock block) {
         ContainerUtils.dropContents(getWorld(), block.pos(), block.contents());
     }
 
     @Override
-    protected boolean isFree(FabricDestroyedBlock block) {
+    protected boolean isFree(McDestroyedBlock block) {
         BlockState state = getWorld().getBlockState(block.pos());
         return state.isAir() || state.getBlock() instanceof LiquidBlock && !state.getFluidState().isSource();
     }
 
     @Override
-    public void restoreEntity(FabricStoredEntity stored) {
+    public void restoreEntity(McStoredEntity stored) {
         if (stored.snapshot() == null) {
             return;
         }

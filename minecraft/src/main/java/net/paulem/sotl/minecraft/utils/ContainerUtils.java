@@ -1,4 +1,4 @@
-package net.paulem.sotl.fabric.utils;
+package net.paulem.sotl.minecraft.utils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;

@@ -1,4 +1,4 @@
-package net.paulem.sotl.fabric.scheduler;
+package net.paulem.sotl.minecraft.scheduler;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -31,18 +31,18 @@ import net.paulem.sotl.common.scheduler.LetterChooseScheduler;
 import net.paulem.sotl.common.scheduler.LetterDisplay;
 import net.paulem.sotl.common.scheduler.SurveyRegion;
 import net.paulem.sotl.common.wrapper.LoggerWrapper;
-import net.paulem.sotl.fabric.FabricBlocks;
-import net.paulem.sotl.fabric.destruction.FabricDestructionContext;
+import net.paulem.sotl.minecraft.McBlocks;
+import net.paulem.sotl.minecraft.destruction.McDestructionContext;
 
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
-public class FabricLetterChooseScheduler extends LetterChooseScheduler<ServerLevel, ResourceKey<Level>> {
+public class McLetterChooseScheduler extends LetterChooseScheduler<ServerLevel, ResourceKey<Level>> {
     private MinecraftServer server;
 
-    public FabricLetterChooseScheduler(Languages languages, List<SOTLListener<ServerLevel>> listeners, LoggerWrapper logger) {
+    public McLetterChooseScheduler(Languages languages, List<SOTLListener<ServerLevel>> listeners, LoggerWrapper logger) {
         super(languages, listeners, logger);
     }
 
@@ -81,7 +81,7 @@ public class FabricLetterChooseScheduler extends LetterChooseScheduler<ServerLev
             for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
                 ItemStack stack = player.getInventory().getItem(slot);
                 if (stack.getItem() instanceof BlockItem blockItem) {
-                    survey.addInventoryBlock(FabricBlocks.name(blockItem.getBlock()));
+                    survey.addInventoryBlock(McBlocks.name(blockItem.getBlock()));
                 }
             }
         }
@@ -101,14 +101,14 @@ public class FabricLetterChooseScheduler extends LetterChooseScheduler<ServerLev
                 }
             }
         });
-        counts.forEach((block, count) -> survey.addBlocks(FabricBlocks.name(block), count));
+        counts.forEach((block, count) -> survey.addBlocks(McBlocks.name(block), count));
 
         return CompletableFuture.completedFuture(survey);
     }
 
     @Override
     protected DestructionRunner createDestruction(ServerLevel world, Round round) {
-        return DestructionRunner.of(new FabricDestructionContext(world, round));
+        return DestructionRunner.of(new McDestructionContext(world, round));
     }
 
     @Override

@@ -1,9 +1,9 @@
-package net.paulem.sotl.fabric.logger;
+package net.paulem.sotl.minecraft.logger;
 
 import net.paulem.sotl.common.wrapper.LoggerWrapper;
 import org.slf4j.Logger;
 
-public record FabricLoggerWrapper(Logger logger) implements LoggerWrapper {
+public record McLoggerWrapper(Logger logger) implements LoggerWrapper {
     @Override
     public void info(String msg) {
         logger.info(msg);
