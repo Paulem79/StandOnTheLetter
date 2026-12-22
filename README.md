@@ -1,3 +1,7 @@
+> If you are a content creator or a player and you want to support my work, consider buying me a [Coffee!](https://ko-fi.com/paulem)
+
+> Reach me for your crazy video concepts, I can make your mod ;) Discord: paulem
+
 # Stand On The Letter
 Stand on the blocks starting with the chosen letter!
 
@@ -20,9 +24,9 @@ Permissions default to operators, and on Fabric the command is for operators. Th
 ## Developer API
 
 <details>
-<summary>Click to expand</summary>
+    <summary>Click to expand</summary>
 
-Since 1.4.0, other mods and plugins can start and stop the game, trigger rounds and follow them, which is handy for minigame servers.
+Since 1.4.0, other mods and plugins can start and stop the game, trigger rounds and follow them, so you can now make minigame servers!! (youhou)
 
 ### Dependency
 
@@ -41,7 +45,7 @@ dependencies {
 }
 ```
 
-Keep only the line of your platform. SOTL has to be installed on the server: don't shade it into your jar.
+Keep only the line of your platform. SOTL has to be installed on the server: don't shade it into your jar!!!
 
 ### Paper
 
