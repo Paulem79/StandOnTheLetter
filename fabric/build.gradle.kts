@@ -8,7 +8,7 @@ dependencies {
 
     minecraft("com.mojang:minecraft:26.4.1")
     implementation("net.fabricmc:fabric-loader:0.20.1")
-    implementation("net.fabricmc.fabric-api:fabric-api:0.170.0+26.4.1")
+    implementation("net.fabricmc.fabric-api:fabric-api:0.170.1+26.4.1")
     implementation("maven.modrinth:midnightlib:1.10.1+26.4-fabric")
 }
 
