@@ -72,8 +72,8 @@ configure<PublishingExtension> {
         maven("https://maven.paulem.net/releases") {
             name = "paulem"
             credentials {
-                username = providers.environmentVariable("MAVEN_USERNAME").orNull
-                password = providers.environmentVariable("MAVEN_PASSWORD").orNull
+                username = providers.gradleProperty("MAVEN_USERNAME").orNull
+                password = providers.gradleProperty("MAVEN_PASSWORD").orNull
             }
         }
     }
@@ -94,6 +94,10 @@ configure<PublishingExtension> {
     apiArtifact("sotl-fabric", tasks.shadowJar, "fabric")
     apiArtifact("sotl-fabric-mc1.21", legacyShadowJar, "fabric")
     apiArtifact("sotl-paper", paperJar, "paper")
+}
+
+tasks.withType<AbstractPublishToMaven>().configureEach {
+    dependsOn(paperJar)
 }
 
 tasks.build {
