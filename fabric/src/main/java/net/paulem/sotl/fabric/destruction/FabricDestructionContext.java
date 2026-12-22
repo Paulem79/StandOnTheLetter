@@ -1,6 +1,8 @@
 package net.paulem.sotl.fabric.destruction;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
@@ -23,6 +25,7 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.paulem.sotl.common.SOTLSettings;
 import net.paulem.sotl.common.destruction.DestructionContext;
 import net.paulem.sotl.common.destruction.PlayerArea;
@@ -39,6 +42,8 @@ import java.util.List;
 public class FabricDestructionContext extends DestructionContext<ServerLevel, LevelChunk, FabricDestroyedBlock, FabricStoredEntity> {
     /** Sends the change to the clients without any side effect: no neighbor update, no drop, no falling block. */
     private static final int SILENT_UPDATE = Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS;
+
+    private static final String ENTITIES = "entities";
 
     public FabricDestructionContext(ServerLevel world, Round round) {
         super(world, round);
@@ -97,7 +102,9 @@ public class FabricDestructionContext extends DestructionContext<ServerLevel, Le
         for (Entity entity : entities) {
             TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
             entity.save(output);
-            getStoredEntities().add(new FabricStoredEntity(output.buildResult(), entity.position()));
+            // Not entity.position() (bc not same name before 1.21.9)
+            Vec3 position = new Vec3(entity.getX(), entity.getY(), entity.getZ());
+            getStoredEntities().add(new FabricStoredEntity(output.buildResult(), position));
             entity.discard();
         }
     }
@@ -141,13 +148,16 @@ public class FabricDestructionContext extends DestructionContext<ServerLevel, Le
         }
 
         ServerLevel world = getWorld();
-        ValueInput input = TagValueInput.create(ProblemReporter.DISCARDING, world.registryAccess(), stored.snapshot());
-        Entity loaded = EntityType.loadEntityRecursive(input, world, EntitySpawnReason.LOAD, entity -> {
+        // workaround to avoid crashes
+        ListTag list = new ListTag();
+        list.add(stored.snapshot());
+        CompoundTag root = new CompoundTag();
+        root.put(ENTITIES, list);
+        ValueInput input = TagValueInput.create(ProblemReporter.DISCARDING, world.registryAccess(), root);
+
+        EntityType.loadEntitiesRecursive(input.childrenListOrEmpty(ENTITIES), world, EntitySpawnReason.LOAD).forEach(entity -> {
             entity.setPos(stored.pos().x, stored.pos().y, stored.pos().z);
-            return entity;
+            world.tryAddFreshEntityWithPassengers(entity);
         });
-        if (loaded != null) {
-            world.addFreshEntity(loaded);
-        }
     }
 }

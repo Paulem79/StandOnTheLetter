@@ -76,7 +76,12 @@ public final class SOTLCommand {
     }
 
     private static String name(ServerLevel world) {
-        return world == null ? "every dimension" : world.dimension().identifier().toString();
+        if (world == null) {
+            return "every dimension";
+        }
+        // The id getter of ResourceKey was renamed in 1.21.11, its toString is "ResourceKey[registry / id]"
+        String key = world.dimension().toString();
+        return key.substring(key.lastIndexOf(' ') + 1, key.length() - 1);
     }
 
     private static void reply(CommandSourceStack source, String message) {
