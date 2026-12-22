@@ -60,6 +60,20 @@ val legacyShadowJar by tasks.registering(ShadowJar::class) {
     mergeServiceFiles()
 }
 
+// NeoForge 26.x
+val neoforgeShadowJar by tasks.registering(ShadowJar::class) {
+    archiveClassifier.set("neoforge")
+
+    from(project(":common").sourceSets.main.get().output)
+    // Looked up lazily: the neoforge project is configured after this one
+    from(provider { project(":neoforge").sourceSets.main.get().output })
+    dependsOn(":neoforge:classes")
+
+    configurations = emptyList()
+
+    mergeServiceFiles()
+}
+
 // Paper plugin (Paper, Purpur, Folia)
 // Looked up lazily: the paper project is configured after this one
 val paperJar = provider { project(":paper").tasks.named<AbstractArchiveTask>("shadowJar").get() }
@@ -83,6 +97,9 @@ configure<PublishingExtension> {
             archiveBaseName.set(artifact)
             archiveClassifier.set("sources")
             from("common/src/main/java", "common/src/main/resources", "$module/src/main/java")
+            if (module != "paper") {
+                from("minecraft/src/main/java")
+            }
         }
         publications.register<MavenPublication>(artifact) {
             artifactId = artifact
@@ -93,6 +110,7 @@ configure<PublishingExtension> {
 
     apiArtifact("sotl-fabric", tasks.shadowJar, "fabric")
     apiArtifact("sotl-fabric-mc1.21", legacyShadowJar, "fabric")
+    apiArtifact("sotl-neoforge", neoforgeShadowJar, "neoforge")
     apiArtifact("sotl-paper", paperJar, "paper")
 }
 
@@ -101,7 +119,7 @@ tasks.withType<AbstractPublishToMaven>().configureEach {
 }
 
 tasks.build {
-    dependsOn(tasks.shadowJar, legacyShadowJar, paperJar)
+    dependsOn(tasks.shadowJar, legacyShadowJar, neoforgeShadowJar, paperJar)
 }
 
 // Gradle reads gradle.properties as ISO-8859-1, so go get them in utf-8 bro
@@ -113,18 +131,15 @@ fun asUtf8(value: String): String {
     return runCatching { Charsets.UTF_8.newDecoder().decode(bytes).toString() }.getOrDefault(value)
 }
 
-fun ModrinthExtension.configureCommon(loadersProperty: String, gameVersions: List<String>, requireFabricDependencies: Boolean) {
+fun ModrinthExtension.configureCommon(loadersProperty: String, gameVersions: List<String>, requiredProjects: List<String>) {
     token.set(providers.gradleProperty("MODRINTH_TOKEN"))
     projectId.set(property("modrinth_id") as String)
     versionType.set(property("modrinth_version_type") as String)
     providers.gradleProperty("modrinth_changelog").orNull?.takeIf { it.isNotBlank() }?.let { changelog.set(asUtf8(it)) }
     loaders.addAll((property(loadersProperty) as String).split(","))
     this.gameVersions.addAll(gameVersions)
-    if (requireFabricDependencies) {
-        dependencies {
-            required.project("fabric-api")
-            required.project("midnightlib")
-        }
+    dependencies {
+        requiredProjects.forEach { required.project(it) }
     }
 }
 
@@ -161,10 +176,23 @@ publishMods {
         "StandOnTheLetter ${project.version} (Fabric, MC 1.21.x)",
         versionsOf("modrinth_legacy_game_versions"), JavaVersion.VERSION_21
     )
+
+    curseforge("curseforgeNeoforge") {
+        accessToken.set(providers.gradleProperty("CURSEFORGE_TOKEN"))
+        projectId.set(property("curseforge_id") as String)
+        file.set(neoforgeShadowJar.flatMap { it.archiveFile })
+        displayName.set("StandOnTheLetter ${project.version} (NeoForge)")
+        modLoaders.set(listOf("neoforge"))
+        minecraftVersions.addAll(versionsOf("modrinth_game_versions"))
+        javaVersions.add(JavaVersion.VERSION_25)
+        client.set(true)
+        server.set(true)
+        requires("midnightlib")
+    }
 }
 
 modrinth {
-    configureCommon("modrinth_fabric_loaders", versionsOf("modrinth_game_versions"), true)
+    configureCommon("modrinth_fabric_loaders", versionsOf("modrinth_game_versions"), listOf("fabric-api", "midnightlib"))
     versionNumber.set("$version+fabric")
     versionName.set("StandOnTheLetter $version (Fabric)")
     uploadFile.set(tasks.shadowJar)
@@ -179,7 +207,7 @@ project(":fabric-legacy") {
     apply(plugin = "com.modrinth.minotaur")
 
     configure<ModrinthExtension> {
-        configureCommon("modrinth_fabric_loaders", versionsOf("modrinth_legacy_game_versions"), true)
+        configureCommon("modrinth_fabric_loaders", versionsOf("modrinth_legacy_game_versions"), listOf("fabric-api", "midnightlib"))
         versionNumber.set("$version+fabric.mc1.21")
         versionName.set("StandOnTheLetter $version (Fabric, MC 1.21.x)")
         uploadFile.set(legacyShadowJar)
@@ -195,6 +223,26 @@ project(":fabric-legacy") {
     }
 }
 
+project(":neoforge") {
+    apply(plugin = "com.modrinth.minotaur")
+
+    configure<ModrinthExtension> {
+        configureCommon("modrinth_neoforge_loaders", versionsOf("modrinth_game_versions"), listOf("midnightlib"))
+        versionNumber.set("$version+neoforge")
+        versionName.set("StandOnTheLetter $version (NeoForge)")
+        uploadFile.set(neoforgeShadowJar)
+    }
+
+    tasks.named("modrinth") {
+        dependsOn(neoforgeShadowJar)
+    }
+
+    // root project already syncs
+    tasks.named("modrinthSyncBody") {
+        enabled = false
+    }
+}
+
 project(":paper") {
     apply(plugin = "com.modrinth.minotaur")
 
@@ -202,7 +250,7 @@ project(":paper") {
         configureCommon(
             "modrinth_paper_loaders",
             versionsOf("modrinth_paper_extra_game_versions") + versionsOf("modrinth_legacy_game_versions") + versionsOf("modrinth_game_versions"),
-            false
+            emptyList()
         )
         versionNumber.set("$version+paper")
         versionName.set("StandOnTheLetter $version (Paper)")

@@ -16,7 +16,7 @@ Stand on the blocks starting with the chosen letter!
 | `/sotl status [world]` | Tells where the game is running | `sotl.control` |
 | `/sotl reload` | Reloads `config.yml` (Paper only) | `sotl.reload` |
 
-Permissions default to operators, and on Fabric the command is for operators. The game runs in every world when the server starts.
+Permissions default to operators, and on Fabric and NeoForge the command is for operators. The game runs in every world when the server starts.
 
 ## Youtube video by sanefrog
 <iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/LziK7lvLrDI" title="Lanceur de vidéo YouTube" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
@@ -37,11 +37,13 @@ repositories {
 
 dependencies {
     // Paper, Purpur, Folia
-    compileOnly("net.paulem.sotl:sotl-paper:1.4.0")
+    compileOnly("net.paulem.sotl:sotl-paper:1.5.0")
     // Fabric 26.x
-    compileOnly("net.paulem.sotl:sotl-fabric:1.4.0")
+    compileOnly("net.paulem.sotl:sotl-fabric:1.5.0")
+    // NeoForge 26.x
+    compileOnly("net.paulem.sotl:sotl-neoforge:1.5.0")
     // Fabric 1.21.x (with Loom remapping)
-    modCompileOnly("net.paulem.sotl:sotl-fabric-mc1.21:1.4.0")
+    modCompileOnly("net.paulem.sotl:sotl-fabric-mc1.21:1.5.0")
 }
 ```
 
@@ -101,9 +103,13 @@ FabricSOTL.addListener(new SOTLListener<ServerLevel>() {
 ServerLifecycleEvents.SERVER_STARTED.register(server -> FabricSOTL.api().stop());
 ```
 
+### NeoForge
+
+Declare `sotl` as a required dependency in your `neoforge.mods.toml`, then use `NeoForgeSOTL` like `FabricSOTL` above: `NeoForgeSOTL.addListener(...)` at any time, `NeoForgeSOTL.api()` from `ServerStartedEvent` on.
+
 ### Reference
 
-`SOTLApi<W>`, where `W` is `World` on Paper and `ServerLevel` on Fabric:
+`SOTLApi<W>`, where `W` is `World` on Paper and `ServerLevel` on Fabric and NeoForge:
 
 | Method | Description |
 |---|---|

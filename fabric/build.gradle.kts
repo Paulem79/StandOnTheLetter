@@ -3,6 +3,11 @@ plugins {
     java
 }
 
+// Vanilla-only code, shared with the other mod loaders
+sourceSets.main {
+    java.srcDir("../minecraft/src/main/java")
+}
+
 dependencies {
     implementation(project(":common"))
 

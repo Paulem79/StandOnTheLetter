@@ -18,14 +18,18 @@ public final class TranslationFiles {
 
     public static Map<String, String> readBlockNames(Path file) throws IOException {
         try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-            JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
-            Map<String, String> names = new HashMap<>();
-            for (Map.Entry<String, JsonElement> entry : json.entrySet()) {
-                if (entry.getKey().startsWith("block.") && entry.getValue().isJsonPrimitive()) {
-                    names.put(entry.getKey(), entry.getValue().getAsString());
-                }
-            }
-            return names;
+            return readBlockNames(reader);
         }
+    }
+
+    public static Map<String, String> readBlockNames(Reader reader) {
+        JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
+        Map<String, String> names = new HashMap<>();
+        for (Map.Entry<String, JsonElement> entry : json.entrySet()) {
+            if (entry.getKey().startsWith("block.") && entry.getValue().isJsonPrimitive()) {
+                names.put(entry.getKey(), entry.getValue().getAsString());
+            }
+        }
+        return names;
     }
 }

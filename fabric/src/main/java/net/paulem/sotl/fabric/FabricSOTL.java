@@ -16,10 +16,11 @@ import net.paulem.sotl.common.SOTL;
 import net.paulem.sotl.common.SOTLSettings;
 import net.paulem.sotl.common.wrapper.LoggerWrapper;
 import net.paulem.sotl.common.language.Languages;
-import net.paulem.sotl.fabric.command.SOTLCommand;
-import net.paulem.sotl.fabric.config.FabricConfig;
-import net.paulem.sotl.fabric.logger.FabricLoggerWrapper;
-import net.paulem.sotl.fabric.scheduler.FabricLetterChooseScheduler;
+import net.paulem.sotl.minecraft.McBlocks;
+import net.paulem.sotl.minecraft.command.SOTLCommand;
+import net.paulem.sotl.minecraft.config.McConfig;
+import net.paulem.sotl.minecraft.logger.McLoggerWrapper;
+import net.paulem.sotl.minecraft.scheduler.McLetterChooseScheduler;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
@@ -30,9 +31,9 @@ public class FabricSOTL implements ModInitializer, SOTL<FabricSOTL> {
     public static final String MOD_ID = "sotl";
 
     private static FabricSOTL instance;
-    private final LoggerWrapper loggerWrapper = new FabricLoggerWrapper(LoggerFactory.getLogger(MOD_ID));
+    private final LoggerWrapper loggerWrapper = new McLoggerWrapper(LoggerFactory.getLogger(MOD_ID));
     private Languages languages;
-    private FabricLetterChooseScheduler letterChooseScheduler;
+    private McLetterChooseScheduler letterChooseScheduler;
     /** Kept across servers, so mods register once */
     private static final List<SOTLListener<ServerLevel>> LISTENERS = new CopyOnWriteArrayList<>();
 
@@ -41,14 +42,14 @@ public class FabricSOTL implements ModInitializer, SOTL<FabricSOTL> {
         instance = this;
         logger().info("Initializing SOTL");
 
-        MidnightConfig.register(MOD_ID, FabricConfig.class);
+        MidnightConfig.register(MOD_ID, McConfig.class);
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 SOTLCommand.register(dispatcher, FabricSOTL::api));
 
         // Every mod has registered its blocks by then
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             languages = createLanguages();
-            letterChooseScheduler = new FabricLetterChooseScheduler(languages, LISTENERS, loggerWrapper);
+            letterChooseScheduler = new McLetterChooseScheduler(languages, LISTENERS, loggerWrapper);
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
                 languages.get(handler.getPlayer().clientInformation().language()));
@@ -56,7 +57,7 @@ public class FabricSOTL implements ModInitializer, SOTL<FabricSOTL> {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             // "Reload" config when changes are made in game
             // Maybe updated too often ? Maybe but I don't think lol (yeah I'm talking to myself and SO WHAT, nobody will ever read my comments so that's okay ig)
-            SOTLSettings.apply(FabricConfig.toConfig());
+            SOTLSettings.apply(McConfig.toConfig());
             if (letterChooseScheduler != null) {
                 letterChooseScheduler.tick(server);
             }
@@ -76,7 +77,7 @@ public class FabricSOTL implements ModInitializer, SOTL<FabricSOTL> {
         return new Languages(
                 StreamSupport.stream(BuiltInRegistries.BLOCK.spliterator(), false)
                         .filter(block -> block != Blocks.AIR)
-                        .map(FabricBlocks::name)
+                        .map(McBlocks::name)
                         .toList(),
                 minecraftVersion,
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID).resolve("lang"),

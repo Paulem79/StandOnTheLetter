@@ -1,0 +1,31 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "CC-BY-NC-4.0"
+issueTrackerURL = "https://github.com/Paulem79/StandOnTheLetter/issues"
+
+[[mods]]
+modId = "sotl"
+version = "${version}"
+displayName = "StandOnTheLetter"
+description = "${description}"
+authors = "Paulem"
+displayURL = "https://modrinth.com/project/sotl"
+iconFile = "icon.png"
+
+[[dependencies.sotl]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.1.0,)"
+side = "BOTH"
+
+[[dependencies.sotl]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.1,)"
+side = "BOTH"
+
+[[dependencies.sotl]]
+modId = "midnightlib"
+type = "required"
+versionRange = "[1.10,)"
+side = "BOTH"

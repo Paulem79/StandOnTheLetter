@@ -7,6 +7,7 @@ val minecraftVersion = "1.21.11"
 
 sourceSets.main {
     java.srcDir("../fabric/src/main/java")
+    java.srcDir("../minecraft/src/main/java")
     resources.srcDir("../fabric/src/main/resources")
 }
 
