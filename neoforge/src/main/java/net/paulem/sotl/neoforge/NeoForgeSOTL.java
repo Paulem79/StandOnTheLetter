@@ -56,7 +56,9 @@ public class NeoForgeSOTL implements SOTL<NeoForgeSOTL> {
             letterChooseScheduler = new McLetterChooseScheduler(languages, LISTENERS, loggerWrapper);
         });
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, event -> {
-            if (event.getEntity() instanceof ServerPlayer player) {
+            // Through the parent class: 26.4 narrowed the return type of this event's getEntity
+            PlayerEvent playerEvent = event;
+            if (playerEvent.getEntity() instanceof ServerPlayer player) {
                 languages.get(player.clientInformation().language());
             }
         });

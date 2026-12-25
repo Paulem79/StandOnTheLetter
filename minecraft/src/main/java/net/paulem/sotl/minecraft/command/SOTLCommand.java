@@ -11,6 +11,7 @@ import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.paulem.sotl.api.SOTLApi;
+import net.paulem.sotl.minecraft.utils.McCompat;
 
 import java.util.List;
 import java.util.function.Predicate;
@@ -65,7 +66,7 @@ public final class SOTLCommand {
     private static LiteralArgumentBuilder<CommandSourceStack> action(String name, Action action) {
         return Commands.literal(name)
                 .executes(context -> run(context, action, null))
-                .then(Commands.argument(DIMENSION, DimensionArgument.dimension())
+                .then(Commands.argument(DIMENSION, McCompat.dimension())
                         .executes(context -> run(context, action, DimensionArgument.getDimension(context, DIMENSION))));
     }
 

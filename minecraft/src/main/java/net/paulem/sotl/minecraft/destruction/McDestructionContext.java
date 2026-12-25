@@ -9,7 +9,6 @@ import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -21,7 +20,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.phys.AABB;
@@ -36,6 +34,7 @@ import net.paulem.sotl.minecraft.McBlocks;
 import net.paulem.sotl.minecraft.destruction.model.McDestroyedBlock;
 import net.paulem.sotl.minecraft.destruction.model.McStoredEntity;
 import net.paulem.sotl.minecraft.utils.ContainerUtils;
+import net.paulem.sotl.minecraft.utils.McCompat;
 
 import java.util.List;
 
@@ -100,7 +99,7 @@ public class McDestructionContext extends DestructionContext<ServerLevel, LevelC
 
         List<Entity> entities = level.getEntities((Entity) null, aabb, entity -> !(entity instanceof Player));
         for (Entity entity : entities) {
-            TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+            TagValueOutput output = McCompat.output(level.registryAccess());
             entity.save(output);
             // Not entity.position() (bc not same name before 1.21.9)
             Vec3 position = new Vec3(entity.getX(), entity.getY(), entity.getZ());
@@ -153,7 +152,7 @@ public class McDestructionContext extends DestructionContext<ServerLevel, LevelC
         list.add(stored.snapshot());
         CompoundTag root = new CompoundTag();
         root.put(ENTITIES, list);
-        ValueInput input = TagValueInput.create(ProblemReporter.DISCARDING, world.registryAccess(), root);
+        ValueInput input = McCompat.input(world.registryAccess(), root);
 
         EntityType.loadEntitiesRecursive(input.childrenListOrEmpty(ENTITIES), world, EntitySpawnReason.LOAD).forEach(entity -> {
             entity.setPos(stored.pos().x, stored.pos().y, stored.pos().z);

@@ -33,6 +33,7 @@ import net.paulem.sotl.common.scheduler.SurveyRegion;
 import net.paulem.sotl.common.wrapper.LoggerWrapper;
 import net.paulem.sotl.minecraft.McBlocks;
 import net.paulem.sotl.minecraft.destruction.McDestructionContext;
+import net.paulem.sotl.minecraft.utils.McCompat;
 
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -113,7 +114,7 @@ public class McLetterChooseScheduler extends LetterChooseScheduler<ServerLevel, 
 
     @Override
     protected void showLetter(ServerLevel world, Round round, LetterDisplay display) {
-        Holder<SoundEvent> sound = SoundEvents.UI_BUTTON_CLICK;
+        Holder<SoundEvent> sound = McCompat.clickSound();
 
         if (display == LetterDisplay.FINAL) {
             sound = BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.PLAYER_LEVELUP);
