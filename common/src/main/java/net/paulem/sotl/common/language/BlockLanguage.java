@@ -23,6 +23,9 @@ public final class BlockLanguage {
     /** As in "d'acacia". */
     private static final Pattern ELISION = Pattern.compile("^(?:l|d|dell|all|nell|sull)['’]", Pattern.CASE_INSENSITIVE);
     private static final String ARABIC_ARTICLE = "ال";
+    /** In the order of the Unicode syllables. */
+    private static final String HANGUL_INITIALS = "ㄱㄱㄴㄷㄷㄹㅁㅂㅂㅅㅅㅇㅈㅈㅊㅋㅌㅍㅎ";
+    private static final int SYLLABLES_PER_INITIAL = 21 * 28;
 
     private static final int MAX_LINKING_WORD_LENGTH = 3;
     private static final int MIN_LINKING_WORD_COUNT = 3;
@@ -132,12 +135,21 @@ public final class BlockLanguage {
         return initials;
     }
 
-    /** É is E and أ is ا, but Cyrillic accents like Й make distinct letters. */
+    /** É is E, أ is ا and 참 is ㅊ, but Cyrillic accents like Й make distinct letters. */
     private static char baseLetter(char letter) {
         return switch (UnicodeScript.of(letter)) {
             case LATIN, GREEK, ARABIC -> Normalizer.normalize(String.valueOf(letter), Normalizer.Form.NFD).charAt(0);
+            case HANGUL -> initialConsonant(letter);
             default -> letter;
         };
+    }
+
+    /** Double consonants count as the simple ones, as ㄲ is ㄱ. */
+    private static char initialConsonant(char syllable) {
+        if (syllable < '가' || syllable > '힣') {
+            return syllable;
+        }
+        return HANGUL_INITIALS.charAt((syllable - '가') / SYLLABLES_PER_INITIAL);
     }
 
     /** Leaves out the script of the few untranslated names. */

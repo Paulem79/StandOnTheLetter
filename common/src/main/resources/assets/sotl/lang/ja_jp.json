@@ -1,0 +1,23 @@
+{
+  "sotl.midnightconfig.title": "StandOnTheLetter",
+  "sotl.midnightconfig.category.round": "ラウンド",
+  "sotl.midnightconfig.category.area": "範囲",
+  "sotl.midnightconfig.category.letter": "抽選",
+  "sotl.midnightconfig.category.messages": "メッセージ",
+  "sotl.midnightconfig.category.performance": "パフォーマンス",
+  "sotl.midnightconfig.roundIntervalSeconds": "ラウンドの間隔（秒）",
+  "sotl.midnightconfig.destructionDelaySeconds": "ブロックが消えるまでの時間（秒）",
+  "sotl.midnightconfig.restoreDelaySeconds": "ブロックが復元されるまでの時間（秒）",
+  "sotl.midnightconfig.playerChunkRadius": "プレイヤー周囲のチャンク半径",
+  "sotl.midnightconfig.playerHeightMargin": "足元より上の消去する高さ",
+  "sotl.midnightconfig.surveyDepth": "足元より下の探索する深さ",
+  "sotl.midnightconfig.rarityExponent": "レアブロックのボーナス",
+  "sotl.midnightconfig.inventoryWeightMultiplier": "インベントリ内ブロックの倍率",
+  "sotl.midnightconfig.spinningText": "文字の抽選中の表示",
+  "sotl.midnightconfig.finalText": "文字が決まった時の表示（{seconds} = 待ち時間）",
+  "sotl.midnightconfig.destructionText": "ブロックが消えた時の表示",
+  "sotl.midnightconfig.maxMillisPerTick": "1ティックあたりの最大処理時間（ms）",
+  "sotl.message.spinning": "抽選中...",
+  "sotl.message.final": "{seconds}秒後に消えます！",
+  "sotl.message.destruction": "消えた！"
+}

@@ -37,13 +37,13 @@ repositories {
 
 dependencies {
     // Paper, Purpur, Folia
-    compileOnly("net.paulem.sotl:sotl-paper:1.5.1")
+    compileOnly("net.paulem.sotl:sotl-paper:1.6.0")
     // Fabric 26.x
-    compileOnly("net.paulem.sotl:sotl-fabric:1.5.1")
+    compileOnly("net.paulem.sotl:sotl-fabric:1.6.0")
     // NeoForge 26.x
-    compileOnly("net.paulem.sotl:sotl-neoforge:1.5.1")
+    compileOnly("net.paulem.sotl:sotl-neoforge:1.6.0")
     // Fabric 1.21.x (with Loom remapping)
-    modCompileOnly("net.paulem.sotl:sotl-fabric-mc1.21:1.5.1")
+    modCompileOnly("net.paulem.sotl:sotl-fabric-mc1.21:1.6.0")
 }
 ```
 

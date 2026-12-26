@@ -37,7 +37,7 @@ public enum Messages {
     private static final class Files {
         private static final Map<String, Map<String, String>> CACHE = new ConcurrentHashMap<>();
 
-        /** {@code fr_ca} falls back to {@code fr_fr}. */
+        /** {@code fr_ca} falls back to {@code fr_fr}, and {@code zh_hk} to {@code zh_tw}. */
         static Map<String, String> of(String locale) {
             return CACHE.computeIfAbsent(locale, code -> {
                 Map<String, String> texts = read(code);
@@ -45,7 +45,8 @@ public enum Messages {
                     return texts;
                 }
                 String language = Locales.language(code);
-                Map<String, String> main = read(language + "_" + language);
+                // Hong Kong writes traditional characters, as Taiwan does
+                Map<String, String> main = read(code.equals("zh_hk") ? "zh_tw" : language + "_" + language);
                 return main != null ? main : Map.of();
             });
         }

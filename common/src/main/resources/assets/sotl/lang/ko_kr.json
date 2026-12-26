@@ -1,0 +1,23 @@
+{
+  "sotl.midnightconfig.title": "StandOnTheLetter",
+  "sotl.midnightconfig.category.round": "라운드",
+  "sotl.midnightconfig.category.area": "범위",
+  "sotl.midnightconfig.category.letter": "추첨",
+  "sotl.midnightconfig.category.messages": "메시지",
+  "sotl.midnightconfig.category.performance": "성능",
+  "sotl.midnightconfig.roundIntervalSeconds": "라운드 간격 (초)",
+  "sotl.midnightconfig.destructionDelaySeconds": "블록 제거까지 대기 시간 (초)",
+  "sotl.midnightconfig.restoreDelaySeconds": "블록 복구까지 대기 시간 (초)",
+  "sotl.midnightconfig.playerChunkRadius": "플레이어 주변 청크 반경",
+  "sotl.midnightconfig.playerHeightMargin": "플레이어 발 위치 위의 블록 제거 높이",
+  "sotl.midnightconfig.surveyDepth": "플레이어 발 위치 아래의 탐색 깊이",
+  "sotl.midnightconfig.rarityExponent": "희귀 블록 보너스",
+  "sotl.midnightconfig.inventoryWeightMultiplier": "인벤토리 내 블록 가중치 배율",
+  "sotl.midnightconfig.spinningText": "글자 추첨 중 표시 문구",
+  "sotl.midnightconfig.finalText": "글자 추첨 완료 시 표시 문구 ({seconds} = 대기 시간)",
+  "sotl.midnightconfig.destructionText": "블록 제거 시 표시 문구",
+  "sotl.midnightconfig.maxMillisPerTick": "틱당 최대 처리 시간 (ms)",
+  "sotl.message.spinning": "추첨 중...",
+  "sotl.message.final": "{seconds}초 후 사라집니다!",
+  "sotl.message.destruction": "사라졌습니다!"
+}
